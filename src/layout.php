@@ -21,8 +21,8 @@
 <link rel="icon" href="<?= u('/favicon.ico') ?>" sizes="32x32">
 <link rel="apple-touch-icon" href="<?= u('/assets/img/icon-180.png') ?>">
 <link rel="manifest" href="<?= u('/site.webmanifest') ?>">
-<link rel="preload" href="<?= $FONT['baloo2'] ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= $FONT['atkinson-400'] ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= $FONT['plus-jakarta-sans'] ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= $FONT['playfair-italic'] ?>" as="font" type="font/woff2" crossorigin>
 <script><?= $HEADJS ?></script>
 <style><?= $CORE ?></style>
 <script src="<?= $JS ?>" defer></script>
@@ -41,7 +41,7 @@
 <li><a href="<?= u($u) ?>"<?= $here ?>><?= e($l) ?></a></li>
 <?php endforeach ?>
 </ul>
-<a class="btn btn-red" href="<?= u('/admissions/#apply') ?>">Apply now</a>
+<a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply now</a>
 </nav>
 </div>
 </header>

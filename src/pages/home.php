@@ -1,15 +1,15 @@
 <section class="hero">
 <div class="wrap">
 <div class="hero-text">
-<p class="badge">Admissions open: Nursery to P.6</p>
-<h1>Every child belongs here.</h1>
-<p class="lead">An inclusive school in Naguru, Kampala, where children of all abilities learn side by side, since <?= $site['founded'] ?>.</p>
-<p class="buttons"><a class="btn btn-red" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
+<h1>Every Child <img class="hero-crest" src="<?= $CREST ?>" alt="" width="34" height="38"> Belongs Here,<br class="hero-br"> Where <em>Abilities</em> Grow Side by Side <span class="hero-pill" aria-hidden="true"><?= img('school-band-on-stage', '160px', ['eager' => true]) ?></span></h1>
+<p class="lead">An inclusive school in Naguru, Kampala, where children with and without special needs learn side by side, since <?= $site['founded'] ?>.</p>
+<p class="buttons"><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
 </div>
-<div class="rings">
-<?= img('pupils-singing-square', '(min-width: 60rem) 430px, 62vw', ['class' => 'ring ring-main', 'eager' => true]) ?>
-<?= img('basketball-league-trophy', '260px', ['class' => 'ring ring-a']) ?>
-<?= img('cultural-dance', '170px', ['class' => 'ring ring-b']) ?>
+<div class="hero-cards">
+<?= img('pupils-singing-square', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
+<?= img('classroom-lesson', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
+<?= img('cultural-dance', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
+<?= img('basketball-league-trophy', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
 </div>
 </div>
 </section>
