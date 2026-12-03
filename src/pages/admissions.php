@@ -9,7 +9,7 @@ $faqs = [
 ];
 $schema[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)];
 ?>
-<?= page_head('Join Hill Prep', 'We are delighted that you are considering us for your child. Admissions are open from Nursery to P.6.', 'pupils-garden-path', '<a class="btn btn-red" href="#apply">Apply online</a> <a class="btn btn-line" href="#visit">Book a visit</a>') ?>
+<?= page_head('Join Hill Prep', 'We are delighted that you are considering us for your child. Admissions are open from Nursery to P.6.', 'pupils-garden-path', '<a class="btn btn-dark" href="#apply">Apply online</a> <a class="btn btn-line" href="#visit">Book a visit</a>') ?>
 
 <section class="band">
 <div class="wrap">
@@ -43,7 +43,7 @@ $schema[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' 
 <li><?= tbc('medical or therapy reports, if your child has them') ?></li>
 </ul></div>
 <div><h2>Fees</h2><p>Contact the school for the current fee structure. We aim to keep quality education affordable.</p>
-<p class="buttons"><a class="btn btn-navy" href="<?= tel($site['phones'][0]) ?>"><?= icon('phone') ?> Call us</a> <a class="btn btn-line" href="<?= wa('Hello, please send me the current fee structure.') ?>"><?= icon('chat') ?> WhatsApp</a></p></div>
+<p class="buttons"><a class="btn btn-dark" href="<?= tel($site['phones'][0]) ?>"><?= icon('phone') ?> Call us</a> <a class="btn btn-line" href="<?= wa('Hello, please send me the current fee structure.') ?>"><?= icon('chat') ?> WhatsApp</a></p></div>
 <div><h2>Term dates</h2><?= event_list(array_values(array_filter($events, fn($ev) => $ev['type'] === 'Term dates'))) ?></div>
 </div>
 </section>

@@ -292,7 +292,7 @@ function form(string $id): string
         $h .= field("$id-$k", $k, $f);
     }
     $h .= $open === 'div' ? '</div>' : '</fieldset>';
-    return $h . '<div class="form-status" role="alert" tabindex="-1" hidden data-phone="' . e($s['phones'][0]) . '" data-tel="' . tel($s['phones'][0]) . '" data-wa="' . wa() . '"></div><button class="btn btn-red" type="submit">' . e($form['button']) . '</button></form>';
+    return $h . '<div class="form-status" role="alert" tabindex="-1" hidden data-phone="' . e($s['phones'][0]) . '" data-tel="' . tel($s['phones'][0]) . '" data-wa="' . wa() . '"></div><button class="btn btn-dark" type="submit">' . e($form['button']) . '</button></form>';
 }
 function field(string $id, string $k, array $f): string
 {

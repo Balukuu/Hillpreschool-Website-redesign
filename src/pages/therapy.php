@@ -1,4 +1,4 @@
-<?= page_head('Therapy and support', 'If you are worried about your child, you are not alone, and you do not need a diagnosis to talk to us. We focus on developing their abilities.', 'pool-and-lawn', '<a class="btn btn-red" href="' . u('/admissions/?service=academic-assessment#visit') . '">Book an assessment</a> <a class="btn btn-line" href="' . wa('Hello, I would like to ask about support for my child.') . '">Ask on WhatsApp</a>') ?>
+<?= page_head('Therapy and support', 'If you are worried about your child, you are not alone, and you do not need a diagnosis to talk to us. We focus on developing their abilities.', 'pool-and-lawn', '<a class="btn btn-dark" href="' . u('/admissions/?service=academic-assessment#visit') . '">Book an assessment</a> <a class="btn btn-line" href="' . wa('Hello, I would like to ask about support for my child.') . '">Ask on WhatsApp</a>') ?>
 
 <section class="band">
 <div class="wrap">

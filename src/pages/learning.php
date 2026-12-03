@@ -6,7 +6,7 @@
 <p class="eyebrow">Pre-school</p><h2>Nursery</h2>
 <p>The first years are about feeling safe, making friends and learning through play. Children sing, count, listen to stories, draw and practise speaking up.</p>
 <p>Starting early also helps us notice a child who may need extra support, and to talk with you about it.</p>
-<p><a class="btn btn-navy" href="<?= u('/admissions/#apply') ?>">Apply for Nursery</a></p>
+<p><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply for Nursery</a></p>
 </div>
 <?= img('nursery-circle-time', '260px', ['class' => 'ring ring-mid']) ?>
 </div>
@@ -14,12 +14,12 @@
 
 <section class="band sky" id="primary">
 <div class="wrap split">
-<?= img('classroom-lesson', '260px', ['class' => 'ring ring-mid']) ?>
+<?= img('pupils-garden-path', '260px', ['class' => 'ring ring-mid']) ?>
 <div class="prose">
 <p class="eyebrow">Admissions open to P.6</p><h2>Primary Section</h2>
 <p>Pupils follow the Ugandan curriculum. Lessons mix reading, writing and numbers with practical work, such as cooking together or learning first aid.</p>
 <p>Children of different abilities share the classroom, the playground and the stage.</p>
-<p><a class="btn btn-navy" href="<?= u('/admissions/#apply') ?>">Apply for Primary</a></p>
+<p><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply for Primary</a></p>
 </div>
 </div>
 </section>
@@ -34,7 +34,7 @@
 <li><h3>Support alongside</h3><p>Therapy, counselling or transcribing, if your child needs it.</p></li>
 <li><h3>Room to move</h3><p>As a child grows, the way they learn can change too.</p></li>
 </ol>
-<p class="buttons"><a class="btn btn-red" href="<?= u('/admissions/?service=academic-assessment#visit') ?>">Book an assessment</a> <a class="btn btn-line" href="<?= u('/therapy-support/') ?>">See therapy and support</a></p>
+<p class="buttons"><a class="btn btn-dark" href="<?= u('/admissions/?service=academic-assessment#visit') ?>">Book an assessment</a> <a class="btn btn-line" href="<?= u('/therapy-support/') ?>">See therapy and support</a></p>
 </div>
 </section>
 

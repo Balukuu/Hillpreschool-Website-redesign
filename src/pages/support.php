@@ -1,4 +1,4 @@
-<?= page_head('Help a child learn', 'We keep our school affordable and open to children of all abilities. Support from friends and partners helps us do that.', 'pupils-singing-square', '<a class="btn btn-red" href="#pledge">Tell us how you would like to help</a>') ?>
+<?= page_head('Help a child learn', 'We keep our school affordable and open to children of all abilities. Support from friends and partners helps us do that.', 'pupils-singing-square', '<a class="btn btn-dark" href="#pledge">Tell us how you would like to help</a>') ?>
 
 <section class="band">
 <div class="wrap">
