@@ -49,7 +49,8 @@ main:focus { outline: 0; }
 .badge { display: inline-block; background: var(--red-600); color: #fff; font-weight: 700; padding: .35rem 1rem; border-radius: 99px; }
 
 /* Header */
-.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); }
+.site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 5rem; width: min(80rem, 100% - 2rem); }
 .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--navy-900); min-width: 0; }
 .brand img, .menu-btn { flex: none; }
@@ -71,14 +72,17 @@ main:focus { outline: 0; }
 .site-header .btn { white-space: nowrap; padding-inline: 1.2rem; }
 .menu-btn { display: none; }
 @media (max-width: 75rem) {
-  .js .menu-btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; min-width: 48px; padding: 0 1rem; border: 2px solid var(--navy-700); border-radius: 99px; background: #fff; color: var(--navy-700); font: 700 1rem var(--body); cursor: pointer; }
-  .bars, .bars::before, .bars::after { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+  .js .menu-btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 46px; min-width: 46px; padding: 0 1rem; border: 1.5px solid var(--line); border-radius: 99px; background: #fff; color: var(--navy-900); font: 700 .95rem var(--body); box-shadow: 0 2px 8px rgba(20, 33, 92, .06); cursor: pointer; transition: background-color .18s, color .18s, border-color .18s; }
+  .js .menu-btn[aria-expanded="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .bars, .bars::before, .bars::after { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .2s, background-color .2s; }
   .bars { position: relative; } .bars::before, .bars::after { content: ""; position: absolute; left: 0; } .bars::before { top: -6px; } .bars::after { top: 6px; }
-  [aria-expanded="true"] .bars { background: none; } [aria-expanded="true"] .bars::before { top: 0; transform: rotate(45deg); } [aria-expanded="true"] .bars::after { top: 0; transform: rotate(-45deg); }
-  .js .site-header nav { position: fixed; inset: 5.06rem 0 0; display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem 1.25rem 2rem; background: #fff; overflow-y: auto; visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s, visibility .2s; }
-  .js .site-header nav.open { visibility: visible; opacity: 1; transform: none; }
+  [aria-expanded="true"] .bars { background: transparent; } [aria-expanded="true"] .bars::before { top: 0; transform: rotate(45deg); } [aria-expanded="true"] .bars::after { top: 0; transform: rotate(-45deg); }
+  .js .site-header nav { position: fixed; inset: calc(5rem + 1px) 0 0; z-index: 25; display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; padding: 1.25rem 1.25rem 2.5rem; background: #fff; overflow-y: auto; visibility: hidden; opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .2s, visibility .2s; }
+  .js .site-header nav.open { visibility: visible; opacity: 1; transform: none; pointer-events: auto; }
   .js .site-header ul { flex-direction: column; }
-  .js .site-header li a { min-height: 56px; font: 700 1.35rem var(--head); border-bottom: 1px solid var(--line); }
+  .js .site-header li a { min-height: 54px; padding: .25rem .75rem; font: 700 1.25rem var(--head); border-bottom: 1px solid var(--line); }
+  .js .site-header li a[aria-current] { background: var(--sky-100); color: var(--navy-900); text-decoration: none; border-radius: 12px; }
+  .js .site-header nav .btn { width: 100%; }
   html:not(.js) .site-header .wrap { flex-wrap: wrap; padding-block: .6rem; } html:not(.js) .site-header nav { flex-wrap: wrap; } html:not(.js) .site-header { position: static; }
 }
 .no-scroll { overflow: hidden; }
