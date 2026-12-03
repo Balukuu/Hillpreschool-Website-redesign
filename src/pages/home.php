@@ -1,7 +1,7 @@
 <section class="hero">
 <div class="wrap">
 <div class="hero-text">
-<h1>Every Child <img class="hero-crest" src="<?= $CREST ?>" alt="" width="34" height="38"> Belongs Here,<br class="hero-br"> Where <em>Abilities</em> Grow Side by Side <span class="hero-pill" aria-hidden="true"><?= img('school-band-on-stage', '160px', ['eager' => true]) ?></span></h1>
+<h1>Every Child <img class="hero-crest" src="<?= $CREST ?>" alt="" width="34" height="38"> Belongs Here,<br class="hero-br"> Where <em>Abilities</em> Shine Together <span class="hero-pill" aria-hidden="true"><?= img('school-band-on-stage', '160px', ['eager' => true]) ?></span></h1>
 <p class="lead">An inclusive school in Naguru, Kampala, where children with and without special needs learn side by side, since <?= $site['founded'] ?>.</p>
 <p class="buttons"><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
 </div>
