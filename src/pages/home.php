@@ -68,7 +68,7 @@ $heroPool = array_map(function ($slug) {
 <li><?= img('swimming-gala-trophies', '140px', ['class' => 'ring']) ?><div><h3>Second runner-up</h3><p>Inter-Primary Swimming Gala</p></div></li>
 <li><?= img('basketball-champions', '140px', ['class' => 'ring']) ?><div><h3>U-10 Championship</h3><p>Basketball</p></div></li>
 </ul>
-<p><a class="more" href="<?= u('/gallery/') ?>">Look through the gallery</a></p>
+<p class="buttons"><a class="btn btn-line" href="<?= u('/gallery/') ?>">Look through the gallery</a></p>
 </div>
 </section>
 
