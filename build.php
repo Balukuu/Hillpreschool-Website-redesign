@@ -232,7 +232,7 @@ function news_card(array $n, string $h = 'h3'): string
 {
     $pic = $n['image'] ? img($n['image'], '(min-width: 60rem) 370px, (min-width: 40rem) 46vw, 92vw', ['alt' => alt($n['image'], $n['imageAlt'] ?? '')])
         : '<div class="pattern" aria-hidden="true">' . icon(['Sports' => 'trophy', 'Inclusion' => 'heart', 'Events' => 'calendar', 'Notices' => 'clipboard'][$n['category']] ?? 'people') . '</div>';
-    return '<article class="card news-card" data-cat="' . e($n['category']) . '"><div class="card-pic">' . $pic . '</div><div class="card-body"><p class="meta">' . e($n['category']) . ' <span aria-hidden="true">·</span> <time datetime="' . $n['date'] . '">' . nice_date($n['date']) . "</time></p><$h><a href=\"" . u("/news/{$n['slug']}/") . '">' . e($n['title']) . "</a></$h><p>" . e($n['summary']) . '</p></div></article>';
+    return '<article class="card news-card" data-cat="' . e($n['category']) . '"><div class="card-inner"><div class="card-pic">' . $pic . '</div><div class="card-body"><' . $h . '><a href="' . u("/news/{$n['slug']}/") . '">' . e($n['title']) . '</a></' . $h . '><p class="meta">' . e($n['category']) . '</p><p class="card-sum">' . e($n['summary']) . '</p><ul class="card-tags" aria-label="Details"><li><time datetime="' . $n['date'] . '">' . nice_date($n['date']) . '</time></li><li>' . e($n['category']) . '</li><li>Read story ↗</li></ul></div></div></article>';
 }
 function event_list(array $events): string
 {
