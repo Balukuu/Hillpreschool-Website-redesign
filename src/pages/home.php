@@ -5,7 +5,13 @@
 <p class="lead">An inclusive school in Naguru, Kampala, where children with and without special needs learn side by side, since <?= $site['founded'] ?>.</p>
 <p class="buttons"><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
 </div>
-<div class="hero-cards">
+<?php
+$heroPool = array_map(function ($slug) {
+    $p = photo($slug);
+    return ['src' => $p['jpg'], 'srcset' => $p['set'], 'alt' => alt($slug)];
+}, ['pupils-singing-square', 'drum-practice', 'cultural-dance', 'basketball-school-court', 'bass-guitar-practice', 'school-band-on-stage', 'basketball-league-trophy', 'pupils-garden-path', 'basketball-match', 'pool-and-lawn', 'school-entrance', 'campus-courtyard']);
+?>
+<div class="hero-cards" data-hero-pool="<?= e(json_encode($heroPool, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">
 <?= img('pupils-singing-square', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
 <?= img('drum-practice', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
 <?= img('cultural-dance', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>

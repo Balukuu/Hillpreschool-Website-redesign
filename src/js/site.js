@@ -40,6 +40,38 @@
     try { localStorage.setItem('easy', on ? '1' : '0'); } catch { /* private mode */ }
   });
 
+  /* Hero photo cards: cycle through high-res pool every 3s */
+  const heroBox = $('[data-hero-pool]');
+  if (heroBox && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const pool = JSON.parse(heroBox.dataset.heroPool || '[]');
+    const cards = $$('.hero-card', heroBox);
+    if (pool.length > cards.length && cards.length) {
+      let offset = cards.length;
+      let paused = false;
+      heroBox.addEventListener('pointerenter', () => { paused = true; });
+      heroBox.addEventListener('pointerleave', () => { paused = false; });
+      setInterval(() => {
+        if (paused || document.hidden) return;
+        cards.forEach((pic, i) => {
+          const item = pool[(offset + i) % pool.length];
+          const source = $('source', pic);
+          const image = $('img', pic);
+          if (!image) return;
+          setTimeout(() => {
+            pic.classList.add('is-fading');
+            setTimeout(() => {
+              if (source) source.srcset = item.srcset;
+              image.src = item.src;
+              image.alt = item.alt;
+              pic.classList.remove('is-fading');
+            }, 220);
+          }, i * 90);
+        });
+        offset = (offset + cards.length) % pool.length;
+      }, 3000);
+    }
+  }
+
   /* Fade and rise */
   if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     // The first report says what is below the screen. Nothing is measured by hand, so the page never waits for layout.
