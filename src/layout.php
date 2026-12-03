@@ -18,9 +18,9 @@
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14215c">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="<?= u('/favicon.ico') ?>" sizes="32x32">
+<link rel="apple-touch-icon" href="<?= u('/assets/img/icon-180.png') ?>">
+<link rel="manifest" href="<?= u('/site.webmanifest') ?>">
 <link rel="preload" href="<?= $FONT['baloo2'] ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= $FONT['atkinson-400'] ?>" as="font" type="font/woff2" crossorigin>
 <script><?= $HEADJS ?></script>
@@ -32,16 +32,16 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap">
-<a class="brand" href="/"><img src="<?= $CREST ?>" alt="" width="54" height="60"><span><strong><?= e($site['name']) ?></strong><small><?= e($site['motto']) ?></small></span></a>
+<a class="brand" href="<?= u('/') ?>"><img src="<?= $CREST ?>" alt="" width="54" height="60"><span><strong><?= e($site['name']) ?></strong><small><?= e($site['motto']) ?></small></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span><span class="menu-word">Menu</span></button>
 <nav id="menu" aria-label="Main">
 <ul>
 <?php foreach (['/' => 'Home', '/about/' => 'About', '/learning/' => 'Learning', '/therapy-support/' => 'Therapy & Support', '/admissions/' => 'Admissions', '/news/' => 'News & Events', '/support-us/' => 'Support Us', '/contact/' => 'Contact'] as $u => $l):
     $here = $u === $url ? ' aria-current="page"' : ($u !== '/' && str_starts_with($url, $u) ? ' aria-current="true"' : ''); ?>
-<li><a href="<?= $u ?>"<?= $here ?>><?= e($l) ?></a></li>
+<li><a href="<?= u($u) ?>"<?= $here ?>><?= e($l) ?></a></li>
 <?php endforeach ?>
 </ul>
-<a class="btn btn-red" href="/admissions/#apply">Apply now</a>
+<a class="btn btn-red" href="<?= u('/admissions/#apply') ?>">Apply now</a>
 </nav>
 </div>
 </header>
@@ -59,7 +59,7 @@
 </div>
 <div><h2>Find us</h2><?= contact_list() ?></div>
 <div><h2>Quick links</h2><ul class="links">
-<li><a href="/admissions/">Admissions</a></li><li><a href="/support-us/">Support us</a></li><li><a href="/gallery/">Gallery</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/safeguarding/">Safeguarding</a></li></ul></div>
+<li><a href="<?= u('/admissions/') ?>">Admissions</a></li><li><a href="<?= u('/support-us/') ?>">Support us</a></li><li><a href="<?= u('/gallery/') ?>">Gallery</a></li><li><a href="<?= u('/contact/') ?>">Contact</a></li><li><a href="<?= u('/privacy/') ?>">Privacy</a></li><li><a href="<?= u('/safeguarding/') ?>">Safeguarding</a></li></ul></div>
 <div><h2>Follow us</h2><ul class="links">
 <?php foreach ($site['social'] as $n_ => $u_): ?><li><a href="<?= e($u_) ?>" rel="noopener"><?= e($n_) ?></a></li><?php endforeach ?>
 </ul></div>

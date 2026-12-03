@@ -4,7 +4,7 @@
 <p class="badge">Admissions open: Nursery to P.6</p>
 <h1>Every child belongs here.</h1>
 <p class="lead">An inclusive school in Naguru, Kampala, where children of all abilities learn side by side, since <?= $site['founded'] ?>.</p>
-<p class="buttons"><a class="btn btn-red" href="/admissions/#apply">Apply now</a> <a class="btn btn-line" href="/admissions/#visit">Book a school visit</a></p>
+<p class="buttons"><a class="btn btn-red" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
 </div>
 <div class="rings">
 <?= img('pupils-singing-square', '(min-width: 60rem) 430px, 62vw', ['class' => 'ring ring-main', 'eager' => true]) ?>
@@ -33,7 +33,7 @@
 <li><svg viewBox="14 0 200 110" aria-hidden="true"><rect class="ring-line" x="18" y="9" width="164" height="92" rx="46"/><circle class="adult" cx="100" cy="27" r="11"/><?php foreach ([[46,50],[73,50],[100,52],[127,50],[154,50],[60,76],[87,78],[114,78],[141,76]] as $i => [$x, $y]) echo '<circle class="' . ($i === 6 ? 'me' : 'peer') . "\" cx=\"$x\" cy=\"$y\" r=\"9\"/>" ?></svg>
 <h3>In the mainstream</h3><p>Many children learn in a regular class alongside their friends. Everyone gains from it.</p></li>
 </ul>
-<p><a class="more" href="/learning/">See how learning works</a></p>
+<p><a class="more" href="<?= u('/learning/') ?>">See how learning works</a></p>
 </div>
 </section>
 
@@ -41,10 +41,10 @@
 <div class="wrap split">
 <div>
 <?= heading('Therapy and support', 'Extra help, under the same roof', 'Worried about how your child speaks, moves, learns or copes? You can talk to us first.') ?>
-<p><a class="btn btn-navy" href="/therapy-support/">See all support services</a></p>
+<p><a class="btn btn-navy" href="<?= u('/therapy-support/') ?>">See all support services</a></p>
 </div>
 <ul class="service-icons">
-<?php foreach (array_slice(data('services'), 0, 6) as $s): ?><li><a href="/therapy-support/#<?= $s['id'] ?>"><?= icon($s['icon']) ?><span><?= e($s['name']) ?></span></a></li><?php endforeach ?>
+<?php foreach (array_slice(data('services'), 0, 6) as $s): ?><li><a href="<?= u('/therapy-support/#' . $s['id']) ?>"><?= icon($s['icon']) ?><span><?= e($s['name']) ?></span></a></li><?php endforeach ?>
 </ul>
 </div>
 </section>
@@ -62,7 +62,7 @@
 <li><?= img('swimming-gala-trophies', '140px', ['class' => 'ring']) ?><div><h3>Second runner-up</h3><p>Inter-Primary Swimming Gala</p></div></li>
 <li><?= img('basketball-champions', '140px', ['class' => 'ring']) ?><div><h3>U-10 Championship</h3><p>Basketball</p></div></li>
 </ul>
-<p><a class="more" href="/gallery/">Look through the gallery</a></p>
+<p><a class="more" href="<?= u('/gallery/') ?>">Look through the gallery</a></p>
 </div>
 </section>
 
@@ -79,14 +79,14 @@
 <?= heading('News and events', 'What has been happening') ?>
 <div class="cards"><?php foreach (array_slice($news, 0, 2) as $n) echo news_card($n) ?>
 <div class="card dates"><h3>Coming up</h3><?= str_replace(['<h3>', '</h3>'], ['<h4>', '</h4>'], event_list(array_slice($events, 0, 3))) ?></div></div>
-<p><a class="more" href="/news/">All news and events</a></p>
+<p><a class="more" href="<?= u('/news/') ?>">All news and events</a></p>
 </div>
 </section>
 
 <section class="band red">
 <div class="wrap split">
 <div><h2>Help a child learn</h2><p class="lead">Sponsor a child, partner with us or give your time. Tell us what you have in mind and we will call you.</p></div>
-<p class="buttons"><a class="btn btn-white" href="/support-us/">Ways to support us</a></p>
+<p class="buttons"><a class="btn btn-white" href="<?= u('/support-us/') ?>">Ways to support us</a></p>
 </div>
 </section>
 
@@ -103,7 +103,7 @@
 <div>
 <?= heading('Visit us', 'Come and feel the welcome', 'Walk around, meet the teachers and ask us anything.') ?>
 <?= contact_list() ?>
-<p class="buttons"><a class="btn btn-red" href="/admissions/#visit">Book a visit</a> <a class="btn btn-line" href="/contact/#map">See the map</a></p>
+<p class="buttons"><a class="btn btn-red" href="<?= u('/admissions/#visit') ?>">Book a visit</a> <a class="btn btn-line" href="<?= u('/contact/#map') ?>">See the map</a></p>
 </div>
 </div>
 </section>

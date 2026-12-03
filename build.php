@@ -5,6 +5,8 @@
  *   php build.php               build everything
  *   php build.php --if-changed  build only when something changed (use this in the hosting cron job)
  *   php build.php --out=/path   write somewhere else than ./public_html
+ *   php build.php --base=/sub   prefix all site-relative URLs (for GitHub Pages subpaths)
+ *   php build.php --url=https://... override the canonical site URL from data/site.json
  *
  * If a data file has a mistake, the build stops and the live site stays as it was.
  */
@@ -15,8 +17,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 set_exception_handler(function (Throwable $e) { stop($e->getMessage() . " ({$e->getFile()}:{$e->getLine()})"); });
 set_error_handler(function ($no, $msg, $file, $line) { if (error_reporting() & $no) throw new ErrorException($msg, 0, $no, $file, $line); return true; });
 
-$opt = getopt('', ['if-changed', 'out:']);
+$opt = getopt('', ['if-changed', 'out:', 'base:', 'url:']);
 define('OUT', rtrim($opt['out'] ?? (is_dir(ROOT . '/public_html') ? ROOT . '/public_html' : dirname(ROOT) . '/public_html'), '/\\'));
+$base = isset($opt['base']) ? trim($opt['base'], '/') : '';
+define('BASE', $base === '' ? '' : "/$base");
+define('SITE_URL_OVERRIDE', isset($opt['url']) ? rtrim($opt['url'], '/') : '');
 
 function stop(string $msg): never
 {
@@ -46,8 +51,11 @@ function data(string $name): array
     $raw = preg_replace('/^\xEF\xBB\xBF/', '', (string)file_get_contents(ROOT . "/data/$name.json"));
     $d = json_decode($raw, true);
     if (!is_array($d)) stop("data/$name.json has a typing mistake (" . json_last_error_msg() . '). Check for a missing comma or quotation mark.');
+    if ($name === 'site' && SITE_URL_OVERRIDE !== '') $d['url'] = SITE_URL_OVERRIDE;
     return $cache[$name] = $d;
 }
+function u(string $path = '/'): string { return BASE . ($path === '' || $path[0] === '/' ? $path : "/$path"); }
+function origin(string $url): string { $p = parse_url($url); return ($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '') . (isset($p['port']) ? ":{$p['port']}" : ''); }
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function is_tbc(?string $s): bool { return $s === null || trim($s) === '' || stripos($s, 'TO CONFIRM') !== false; }
 function tbc(string $what): string { return '<span class="tbc">[TO CONFIRM: ' . e($what) . ']</span>'; }
@@ -143,8 +151,8 @@ function photo(string $slug): array
         for ($q = 78; $q >= 46; $q -= 8) { imagejpeg($s, "$dir/$jpg", $q); clearstatcache(true, "$dir/$jpg"); if (filesize("$dir/$jpg") < 200000) break; }
     }
     return $cache[$slug] = [
-        'w' => $w0, 'h' => $h0, 'jpg' => "/assets/img/$jpg", 'full' => "/assets/img/$slug-$hash-" . end($widths) . '.webp',
-        'set' => implode(', ', array_map(fn($w) => "/assets/img/$slug-$hash-$w.webp {$w}w", $widths)), 'files' => array_merge([$jpg], array_map(fn($w) => "$slug-$hash-$w.webp", $widths)),
+        'w' => $w0, 'h' => $h0, 'jpg' => u("/assets/img/$jpg"), 'full' => u("/assets/img/$slug-$hash-" . end($widths) . '.webp'),
+        'set' => implode(', ', array_map(fn($w) => u("/assets/img/$slug-$hash-$w.webp") . " {$w}w", $widths)), 'files' => array_merge([$jpg], array_map(fn($w) => "$slug-$hash-$w.webp", $widths)),
     ];
 }
 function alt(string $slug, string $fallback = ''): string
@@ -179,7 +187,7 @@ function share_image(string $slug): string
         imagejpeg($o, $f, 80);
     }
     $GLOBALS['KEEP'][] = $name;
-    return "/assets/img/$name";
+    return u("/assets/img/$name");
 }
 
 /* ---------- Small pieces of page ---------- */
@@ -216,7 +224,7 @@ function page_head(string $title, string $intro, ?string $photo = null, string $
 {
     $crumb = '<nav class="crumbs" aria-label="Breadcrumb"><ol>';
     $trail = $GLOBALS['TRAIL'];
-    foreach ($trail as $i => [$n, $u]) $crumb .= $i === count($trail) - 1 ? '<li aria-current="page">' . e($n) . '</li>' : "<li><a href=\"$u\">" . e($n) . '</a></li>';
+    foreach ($trail as $i => [$n, $p]) $crumb .= $i === count($trail) - 1 ? '<li aria-current="page">' . e($n) . '</li>' : '<li><a href="' . u($p) . '">' . e($n) . '</a></li>';
     return '<section class="page-head' . ($photo ? ' has-photo' : '') . '"><div class="wrap"><div class="page-head-text">' . $crumb . '</ol></nav><h1>' . e($title) . '</h1><p class="lead">' . $intro . '</p>'
         . ($buttons ? "<p class=\"buttons\">$buttons</p>" : '') . '</div>' . ($photo ? img($photo, '(min-width: 60rem) 340px, 60vw', ['class' => 'ring', 'eager' => true]) : '') . '</div></section>';
 }
@@ -224,7 +232,7 @@ function news_card(array $n, string $h = 'h3'): string
 {
     $pic = $n['image'] ? img($n['image'], '(min-width: 60rem) 370px, (min-width: 40rem) 46vw, 92vw', ['alt' => alt($n['image'], $n['imageAlt'] ?? '')])
         : '<div class="pattern" aria-hidden="true">' . icon(['Sports' => 'trophy', 'Inclusion' => 'heart', 'Events' => 'calendar', 'Notices' => 'clipboard'][$n['category']] ?? 'people') . '</div>';
-    return '<article class="card news-card" data-cat="' . e($n['category']) . '"><div class="card-pic">' . $pic . '</div><div class="card-body"><p class="meta">' . e($n['category']) . ' <span aria-hidden="true">·</span> <time datetime="' . $n['date'] . '">' . nice_date($n['date']) . "</time></p><$h><a href=\"/news/{$n['slug']}/\">" . e($n['title']) . "</a></$h><p>" . e($n['summary']) . '</p></div></article>';
+    return '<article class="card news-card" data-cat="' . e($n['category']) . '"><div class="card-pic">' . $pic . '</div><div class="card-body"><p class="meta">' . e($n['category']) . ' <span aria-hidden="true">·</span> <time datetime="' . $n['date'] . '">' . nice_date($n['date']) . "</time></p><$h><a href=\"" . u("/news/{$n['slug']}/") . '">' . e($n['title']) . "</a></$h><p>" . e($n['summary']) . '</p></div></article>';
 }
 function event_list(array $events): string
 {
@@ -251,7 +259,7 @@ function markdown(string $t): string
 {
     $inline = function (string $s): string {
         $s = preg_replace(['/\*\*(.+?)\*\*/', '/(?<!\*)\*([^*]+)\*/'], ['<strong>$1</strong>', '<em>$1</em>'], e($s));
-        return preg_replace('/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:|tel:)[^)\s]+)\)/', '<a href="$2">$1</a>', $s);
+        return preg_replace_callback('/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:|tel:)[^)\s]+)\)/', fn($m) => '<a href="' . ($m[2][0] === '/' ? u($m[2]) : $m[2]) . '">' . $m[1] . '</a>', $s);
     };
     $o = '';
     foreach (preg_split('/\n\s*\n/', trim(str_replace("\r", '', $t))) as $b) {
@@ -270,7 +278,7 @@ function form(string $id): string
     $form = $all[$id];
     $s = data('site');
     $files = (bool)array_filter($form['fields'], fn($f) => $f['type'] === 'file');
-    $h = "<form class=\"form\" id=\"form-$id\" data-form action=\"/forms/submit.php\" method=\"post\"" . ($files ? ' enctype="multipart/form-data"' : '') . ' novalidate>'
+    $h = "<form class=\"form\" id=\"form-$id\" data-form action=\"" . u('/forms/submit.php') . "\" method=\"post\"" . ($files ? ' enctype="multipart/form-data"' : '') . ' novalidate>'
         . "<input type=\"hidden\" name=\"_form\" value=\"$id\"><input type=\"hidden\" name=\"_token\" value=\"\">"
         . "<div class=\"trap\" aria-hidden=\"true\"><label for=\"$id-website\">Leave this empty</label><input id=\"$id-website\" name=\"website\" tabindex=\"-1\" autocomplete=\"off\"></div>"
         . '<noscript><p class="notice">This form needs JavaScript. You can also call ' . e($s['phones'][0]) . ' or write to ' . e($s['email']) . '.</p></noscript>'
@@ -317,7 +325,7 @@ function asset(string $path, string $content): string
     $p = pathinfo($path);
     $name = "{$p['dirname']}/{$p['filename']}." . substr(md5($content), 0, 8) . ".{$p['extension']}";
     put($name, $content);
-    return "/$name";
+    return u("/$name");
 }
 $FONT = [];
 foreach (glob(ROOT . '/src/fonts/*.woff2') as $f) $FONT[basename($f, '.woff2')] = asset('assets/fonts/' . basename($f), file_get_contents($f));
@@ -336,14 +344,14 @@ foreach ([512, 192, 180, 32] as $px) {
 }
 $png = file_get_contents(OUT . '/assets/img/icon-32.png');
 put('favicon.ico', pack('vvvCCCCvvVV', 0, 1, 1, 32, 32, 0, 0, 1, 32, strlen($png), 22) . $png);
-put('site.webmanifest', json_encode(['name' => $site['name'], 'short_name' => $site['shortName'], 'start_url' => '/', 'display' => 'browser', 'background_color' => '#ffffff', 'theme_color' => '#14215c',
-    'icons' => [['src' => '/assets/img/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'], ['src' => '/assets/img/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png']]], JSON_UNESCAPED_SLASHES));
+put('site.webmanifest', json_encode(['name' => $site['name'], 'short_name' => $site['shortName'], 'start_url' => u('/'), 'display' => 'browser', 'background_color' => '#ffffff', 'theme_color' => '#14215c',
+    'icons' => [['src' => u('/assets/img/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => u('/assets/img/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']]], JSON_UNESCAPED_SLASHES));
 
 /* ---------- Pages ---------- */
 function school_schema(): array
 {
     $s = data('site');
-    $o = ['@type' => 'ElementarySchool', '@id' => $s['url'] . '/#school', 'name' => $s['name'], 'url' => $s['url'] . '/', 'logo' => $s['url'] . '/assets/img/icon-512.png', 'image' => $s['url'] . $GLOBALS['HOME_SHARE'],
+    $o = ['@type' => 'ElementarySchool', '@id' => $s['url'] . '/#school', 'name' => $s['name'], 'url' => $s['url'] . '/', 'logo' => $s['url'] . '/assets/img/icon-512.png', 'image' => origin($s['url']) . $GLOBALS['HOME_SHARE'],
         'description' => 'An inclusive primary school in Naguru, Kampala, where children with and without special needs learn side by side.', 'slogan' => $s['motto'], 'foundingDate' => (string)$s['founded'],
         'telephone' => $s['phones'][0], 'email' => $s['email'], 'address' => ['@type' => 'PostalAddress', 'streetAddress' => $s['streetAddress'], 'addressLocality' => 'Kampala', 'addressRegion' => 'Nakawa Division', 'postOfficeBoxNumber' => preg_replace('/\D/', '', $s['poBox']), 'addressCountry' => 'UG'],
         'sameAs' => array_values($s['social'])];
@@ -373,7 +381,7 @@ function page(string $url, string $file, array $vars = []): void
     $graph = [school_schema(), ...$schema];
     if ($TRAIL) $graph[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $t[0], 'item' => $site['url'] . $t[1]], $TRAIL, array_keys($TRAIL))];
     $jsonld = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
-    $share = $site['url'] . share_image($meta['share'] ?? 'pupils-singing-playground');
+    $share = origin($site['url']) . share_image($meta['share'] ?? 'pupils-singing-playground');
     ob_start();
     require ROOT . '/src/layout.php';
     $html = preg_replace('/>\s+</', "> <", ob_get_clean());
@@ -396,7 +404,7 @@ foreach ($news as $n) {
 
 /* ---------- Site files ---------- */
 put('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>' . "\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" . implode('', array_map(fn($u) => "<url><loc>{$site['url']}{$u[0]}</loc><lastmod>{$u[1]}</lastmod></url>\n", $sitemap)) . "</urlset>\n");
-put('robots.txt', "User-agent: *\nDisallow: /forms/\n\nSitemap: {$site['url']}/sitemap.xml\n");
+put('robots.txt', "User-agent: *\nDisallow: " . u('/forms/') . "\n\nSitemap: {$site['url']}/sitemap.xml\n");
 $hash = fn($s) => "'sha256-" . base64_encode(hash('sha256', $s, true)) . "'";
 put('.htaccess', strtr(file_get_contents(ROOT . '/src/htaccess.txt'), ['{{SCRIPT_HASH}}' => $hash($HEADJS), '{{STYLE_HASH}}' => $hash($CORE), '{{HOST}}' => parse_url($site['url'], PHP_URL_HOST)]));
 

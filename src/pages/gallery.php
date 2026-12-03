@@ -15,6 +15,6 @@ $cats = array_values(array_filter(['Classroom', 'Special Needs Centre', 'Sports'
 <li data-cat="<?= e(implode('|', $p['gallery'])) ?>"<?= $ph['w'] < 480 ? ' class="tiny"' : '' ?>><a href="<?= $ph['full'] ?>"><?= img($slug, $ph['w'] < 480 ? '280px' : '(min-width: 60rem) 280px, (min-width: 40rem) 31vw, 46vw') ?></a></li>
 <?php endforeach ?>
 </ul>
-<p>We choose photos with care. Read <a href="/safeguarding/">how we protect children online</a>.</p>
+<p>We choose photos with care. Read <a href="<?= u('/safeguarding/') ?>">how we protect children online</a>.</p>
 </div>
 </section>

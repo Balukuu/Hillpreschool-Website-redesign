@@ -29,7 +29,7 @@
 <p>We use a dual model of inclusion and integration. In plain words, we fit the learning to the child.</p>
 <p>We speak of learners with special needs as <strong>differently abled</strong>. A child may have autism, Down syndrome, dyslexia, global developmental delay, epilepsy or another challenge. We choose to focus on developing their abilities.</p>
 <p>They may learn individually, in small classes in the Special Needs Centre, or in the mainstream alongside their regular counterparts. Both groups benefit.</p>
-<p><a class="more" href="/learning/">See how learning works</a></p>
+<p><a class="more" href="<?= u('/learning/') ?>">See how learning works</a></p>
 </div>
 </div>
 </section>
@@ -51,6 +51,6 @@
 <section class="band red">
 <div class="wrap split">
 <div><h2>See it for yourself</h2><p class="lead">We encourage you to visit and feel the warmth of our community.</p></div>
-<p class="buttons"><a class="btn btn-white" href="/admissions/#visit">Book a school visit</a></p>
+<p class="buttons"><a class="btn btn-white" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
 </div>
 </section>

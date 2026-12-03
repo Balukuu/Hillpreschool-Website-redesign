@@ -9,7 +9,7 @@ $used = array_values(array_filter($CATEGORIES, fn($c) => in_array($c, array_colu
 <div class="wrap">
 <h2>Coming up</h2>
 <?= event_list($events) ?>
-<p><a class="more" href="/contact/#updates">Get dates by WhatsApp or email</a></p>
+<p><a class="more" href="<?= u('/contact/#updates') ?>">Get dates by WhatsApp or email</a></p>
 </div>
 </section>
 
