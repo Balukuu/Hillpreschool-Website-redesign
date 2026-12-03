@@ -1,0 +1,40 @@
+{
+  "url": "https://hillprepschool.ac.ug",
+  "name": "Hill Preparatory School",
+  "shortName": "Hill Prep",
+  "motto": "Excel Through Integration!",
+  "tagline": "For Affordable and Quality Education",
+  "founded": 1988,
+  "pupils": "around 700",
+  "specialNeedsShare": "30%",
+  "classes": "Nursery to P.6",
+  "mission": "To use holistic and individual learning approaches to prepare children for a productive and fulfilling life.",
+  "vision": "A world in which every child is given equal learning rights and opportunities.",
+  "values": ["Child-focused", "Integrity", "Empathy", "Excellence", "Teamwork"],
+  "address": "Plot 10–12 Lower Naguru East Road, Naguru, Kampala, Uganda",
+  "streetAddress": "Plot 10–12 Lower Naguru East Road",
+  "poBox": "P.O. Box 5908, Kampala",
+  "phones": ["+256 772 516988", "+256 701 132762"],
+  "whatsapp": "+256772516988",
+  "email": "info@hillprepschool.ac.ug",
+  "hours": "TO CONFIRM",
+  "openingHoursSchema": "",
+  "geo": null,
+  "mapQuery": "Hill Preparatory School Naguru",
+  "social": {
+    "Facebook": "https://www.facebook.com/hillpreparatoryschool",
+    "Instagram": "https://www.instagram.com/hillpreparatoryschool/",
+    "TikTok": "https://www.tiktok.com/@hillpreparatoryschool",
+    "YouTube": "https://www.youtube.com/@hillpreparatory6018",
+    "X": "https://x.com/PreparatoryHill",
+    "LinkedIn": "https://www.linkedin.com/company/hill-preparatoryschool/"
+  },
+  "partners": [
+    "Rotary Club of Ntinda Metro",
+    "Tunaweza Foundation",
+    "Uganda National Examinations Board (UNEB)",
+    "Watoto Church",
+    "KCCA",
+    "EducateMe"
+  ]
+}

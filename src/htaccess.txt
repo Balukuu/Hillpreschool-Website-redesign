@@ -1,0 +1,71 @@
+# Made by build.php from src/htaccess.txt. Change that file, not this one.
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+AddDefaultCharset utf-8
+
+<IfModule mod_mime.c>
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Always https, never www
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://{{HOST}}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://{{HOST}}%{REQUEST_URI} [R=301,L]
+
+# Hidden files (.env, .user.ini, .git) are never served
+RewriteRule (^|/)\.(?!well-known) - [F]
+
+# Old addresses
+RewriteRule ^(about-us|people)/?$ /about/ [R=301,L]
+RewriteRule ^departments/?$ /learning/ [R=301,L]
+RewriteRule ^our-products/?$ /therapy-support/ [R=301,L]
+RewriteRule ^news-updates/?$ /news/ [R=301,L]
+RewriteRule ^contact-us/?$ /contact/ [R=301,L]
+RewriteRule ^2nd-dyslexia-awareness-day-at-hill-prep-school/?$ /news/second-dyslexia-awareness-day/ [R=301,L]
+RewriteRule ^health-camp-for-eye-screening/?$ /news/health-camp-eye-screening/ [R=301,L]
+RewriteRule ^cultural-day-festival-at-hill-prep-school/?$ /news/cultural-day-festival/ [R=301,L]
+RewriteRule ^visit-to-watoto-home-in-bulenga/?$ /news/visit-to-watoto-home-bulenga/ [R=301,L]
+RewriteRule ^special-needs-parent-induction-meeting/?$ /news/special-needs-parent-induction-meeting/ [R=301,L]
+RewriteRule ^hill-preparatory-school-shines-at-the-inter-primary-swimming-competitions/?$ /news/second-runners-up-inter-primary-swimming-gala/ [R=301,L]
+RewriteRule ^hill-prep-school-at-the-primary-schools-basketball-league-20249-fuba/?$ /news/primary-schools-basketball-league/ [R=301,L]
+RewriteRule ^(category|author|national-championship-swimming-gala|prefects-swearing-in-ceremony|swimming|hill-prep-school-celebrates-.*|hill-preparatory-school-receives-.*|singing-the-red-cross-.*|embracing-inclusivity-.*)(/.*)?$ /news/ [R=301,L]
+
+# Old WordPress addresses are gone for good
+RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php|adobe-premiere-.*)(/.*)?$ - [G]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set Content-Security-Policy "default-src 'none'; script-src 'self' {{SCRIPT_HASH}}; style-src 'self' {{STYLE_HASH}}; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+Header always unset X-Powered-By
+Header unset X-Powered-By
+
+# Files with a version in their name can be kept for a year. Pages are always checked.
+<FilesMatch "\.(css|js|woff2|webp|jpg|png|svg)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "^icon-\d+\.png$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<FilesMatch "\.(html|xml|txt|webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml application/manifest+json
+</IfModule>

@@ -1,0 +1,1 @@
+<?= page_head('This page has gone out to play', 'We could not find the page you were looking for. Try one of these.', 'basketball-school-court', '<a class="btn btn-red" href="/">Home</a> <a class="btn btn-line" href="/admissions/">Admissions</a> <a class="btn btn-line" href="/contact/">Contact</a>') ?>
