@@ -39,7 +39,7 @@ $heroPool = array_map(function ($slug) {
 <li><svg viewBox="14 0 200 110" aria-hidden="true"><rect class="ring-line" x="18" y="9" width="164" height="92" rx="46"/><circle class="adult" cx="100" cy="27" r="11"/><?php foreach ([[46,50],[73,50],[100,52],[127,50],[154,50],[60,76],[87,78],[114,78],[141,76]] as $i => [$x, $y]) echo '<circle class="' . ($i === 6 ? 'me' : 'peer') . "\" cx=\"$x\" cy=\"$y\" r=\"9\"/>" ?></svg>
 <h3>In the mainstream</h3><p>Many children learn in a regular class alongside their friends. Everyone gains from it.</p></li>
 </ul>
-<p><a class="more" href="<?= u('/learning/') ?>">See how learning works</a></p>
+<p class="buttons"><a class="btn btn-line" href="<?= u('/learning/') ?>">See how learning works</a></p>
 </div>
 </section>
 

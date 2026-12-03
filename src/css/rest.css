@@ -30,10 +30,13 @@ figure { margin: 0 0 1.5rem; } figcaption { color: var(--ink-600); font-size: 1r
 .red :focus-visible, .site-footer :focus-visible { outline-color: var(--gold-400); }
 
 /* Three ways to learn */
-.ways { list-style: none; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-.ways svg { width: 100%; max-width: 15rem; display: block; margin-bottom: 1rem; }
-.ring-line { fill: var(--cream-50); stroke: var(--navy-700); stroke-width: 6; }
-.me { fill: var(--gold-400); stroke: var(--navy-900); stroke-width: 2.5; } .peer { fill: #9db4e6; } .adult { fill: var(--red-600); }
+.ways { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
+.ways li { background: #fff; border: 1px solid rgba(20, 33, 92, .08); border-radius: 24px; padding: 1.5rem; box-shadow: 0 10px 28px -8px rgba(20, 33, 92, .09); transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease; }
+.ways li:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -10px rgba(20, 33, 92, .14); }
+.ways svg { width: 100%; height: 8.25rem; display: block; margin-bottom: 1.25rem; padding: .85rem 1rem; border-radius: 18px; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .9), transparent 75%), var(--sky-100); border: 1px solid rgba(23, 71, 157, .09); }
+.ways h3 { margin-bottom: .35em; } .ways p { margin: 0; color: var(--ink-600); }
+.ring-line { fill: #fff; stroke: rgba(23, 71, 157, .24); stroke-width: 2.5; }
+.me { fill: #fae44c; stroke: #17181d; stroke-width: 2; } .peer { fill: #9eb6eb; } .adult { fill: var(--red-600); stroke: #fff; stroke-width: 2; }
 
 .service-icons { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 .service-icons a { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; height: 100%; padding: 1.1rem; background: #fff; border: 1px solid rgba(20, 33, 92, .07); border-radius: var(--radius); font-weight: 700; color: var(--navy-900); text-decoration: none; box-shadow: 0 2px 10px rgba(20, 33, 92, .04); transition: transform .2s, box-shadow .2s; }
