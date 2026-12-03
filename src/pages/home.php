@@ -7,9 +7,9 @@
 </div>
 <div class="hero-cards">
 <?= img('pupils-singing-square', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
-<?= img('classroom-lesson', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
+<?= img('drum-practice', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
 <?= img('cultural-dance', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
-<?= img('basketball-league-trophy', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
+<?= img('basketball-school-court', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
 </div>
 </div>
 </section>
