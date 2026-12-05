@@ -1,4 +1,4 @@
-<?= page_head('Learning that fits your child', 'We follow the Ugandan curriculum, from Nursery through primary, with a Special Needs Centre at the heart of the school.', 'school-band-on-stage') ?>
+<?= page_head('Learning that fits your child', 'We follow the Ugandan curriculum from Nursery through P.6, blending strong classroom academics, co-curricular life, and tailored support for every learner.', 'school-band-on-stage') ?>
 
 <section class="band" id="nursery">
 <div class="wrap split">
@@ -17,7 +17,7 @@
 <?= img('pupils-garden-path', '260px', ['class' => 'ring ring-mid']) ?>
 <div class="prose">
 <p class="eyebrow">Admissions open to P.6</p><h2>Primary Section</h2>
-<p>Pupils follow the Ugandan curriculum. Lessons mix reading, writing and numbers with practical work, such as cooking together or learning first aid.</p>
+<p>Pupils follow the full Ugandan curriculum from P.1 to P.6, building strong foundations in literacy, numeracy, science, and social studies alongside practical skills like cooking and first aid.</p>
 <p>Children of different abilities share the classroom, the playground and the stage.</p>
 <p><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply for Primary</a></p>
 </div>
@@ -27,7 +27,7 @@
 <section class="band" id="special-needs-centre">
 <div class="wrap">
 <div class="prose"><p class="eyebrow">For differently abled learners</p><h2>Special Needs Centre</h2>
-<p>The Centre serves differently abled learners, including children with autism, Down syndrome, dyslexia, global developmental delay and epilepsy. Whatever the challenge, we focus on developing their abilities.</p></div>
+<p>The Centre supports learners who benefit from individualised pacing or specialised teaching alongside our mainstream classes, focusing on developing every child's abilities.</p></div>
 <ol class="steps">
 <li><h3>Assessment on entry</h3><p>We meet your child, talk with you and look at any reports.</p></li>
 <li><h3>The right starting place</h3><p>One to one, a small class in the Centre, or the mainstream.</p></li>

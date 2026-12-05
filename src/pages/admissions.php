@@ -1,6 +1,6 @@
 <?php
 $faqs = [
-    ['Do you accept children with autism?', 'Yes. About ' . $site['specialNeedsShare'] . ' of our pupils are children with special needs, including children with autism, Down syndrome, dyslexia, global developmental delay and epilepsy. We meet your child first, so that we can plan the right support together.'],
+    ['Do you welcome children of all learning abilities?', 'Yes. We welcome every child across our Nursery and Primary classes. Where a learner benefits from extra support, we meet your child first so that we can plan the right learning environment together.'],
     ['Can I visit before I apply?', 'Yes, please do. Use the visit form on this page, or call us. You are welcome to bring your child.'],
     ['Will my child learn in a regular class?', 'Many children do. Others learn one to one, or in a small class in our Special Needs Centre. Some do a mix. We talk it through with you after the assessment.'],
     ['How big are the classes?', 'Classes in the Special Needs Centre are small. Please ask us about the class your child would join.'],

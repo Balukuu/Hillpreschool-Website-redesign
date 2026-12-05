@@ -4,10 +4,10 @@
 <div class="wrap split top">
 <div class="prose">
 <h2>Our story</h2>
-<p>Hill Preparatory School opened in <?= $site['founded'] ?> in Naguru, a suburb of Kampala. For <span data-years-since="<?= $site['founded'] ?>"><?= date('Y') - $site['founded'] ?></span> years we have held on to one idea: children with special needs belong in school with everybody else.</p>
+<p>Hill Preparatory School opened in <?= $site['founded'] ?> in Naguru, a suburb of Kampala. For <span data-years-since="<?= $site['founded'] ?>"><?= date('Y') - $site['founded'] ?></span> years we have delivered quality Nursery and Primary education built on one simple belief: every child belongs in school together.</p>
 <p>Our motto says it simply: <strong><?= e($site['motto']) ?></strong></p>
 <h2>The school today</h2>
-<p>Around 700 pupils learn here, and about <?= $site['specialNeedsShare'] ?> of them are children with special needs. We have a Nursery, a Primary Section and a Special Needs Centre. The campus has classroom blocks, a swimming pool, a basketball court, gardens and shady places to play.</p>
+<p><?= tbc('exact number of pupils') ?> pupils learn here across our Nursery, Primary Section (P.1 to P.6), and Special Needs Centre. Pupils follow the Ugandan curriculum while enjoying vibrant sports, music, and a green campus in Naguru with a swimming pool, basketball court, and gardens.</p>
 </div>
 <?= img('campus-courtyard', '(min-width: 60rem) 460px, 92vw', ['class' => 'frame']) ?>
 </div>
@@ -27,8 +27,8 @@
 <div class="prose">
 <h2>Why inclusion?</h2>
 <p>We use a dual model of inclusion and integration. In plain words, we fit the learning to the child.</p>
-<p>We speak of learners with special needs as <strong>differently abled</strong>. A child may have autism, Down syndrome, dyslexia, global developmental delay, epilepsy or another challenge. We choose to focus on developing their abilities.</p>
-<p>They may learn individually, in small classes in the Special Needs Centre, or in the mainstream alongside their regular counterparts. Both groups benefit.</p>
+<p>Every child learns in their own way. Whether a pupil thrives in a regular mainstream class or benefits from extra individual or small-group support, we focus on developing their strengths, confidence, and academic potential.</p>
+<p>Our classrooms bring together learners of all abilities in a warm, structured environment where every child is known by name and encouraged to excel.</p>
 <p><a class="more" href="<?= u('/learning/') ?>">See how learning works</a></p>
 </div>
 </div>

@@ -81,7 +81,7 @@
       if (el.classList.contains('rise')) el.classList.add('seen');
       io.unobserve(el);
     }), { rootMargin: '0px 0px -6% 0px' });
-    $$('.band .heading, .ways li, .mosaic, .wins li, .cards .card, .steps li').forEach(el => io.observe(el));
+    $$('.band .heading, .facts dl > div, .ways li, .mosaic, .wins li, .creed > div, .cards .card, .steps li, .service, .help-ways li, .faq details, .partners li').forEach(el => io.observe(el));
   }
 
   /* Filters: news and gallery */

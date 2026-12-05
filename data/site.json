@@ -5,7 +5,7 @@
   "motto": "Excel Through Integration!",
   "tagline": "For Affordable and Quality Education",
   "founded": 1988,
-  "pupils": "around 700",
+  "pupils": "TO CONFIRM",
   "specialNeedsShare": "30%",
   "classes": "Nursery to P.6",
   "mission": "To use holistic and individual learning approaches to prepare children for a productive and fulfilling life.",
@@ -14,7 +14,11 @@
   "address": "Plot 10–12 Lower Naguru East Road, Naguru, Kampala, Uganda",
   "streetAddress": "Plot 10–12 Lower Naguru East Road",
   "poBox": "P.O. Box 5908, Kampala",
-  "phones": ["+256 772 516988", "+256 701 132762"],
+  "phones": ["+256 701 481210", "+256 784 860244", "+256 701 132762"],
+  "phoneContacts": [
+    { "label": "Director of Studies (DOS)", "numbers": ["+256 701 481210", "+256 784 860244"] },
+    { "label": "Headteacher", "numbers": ["+256 701 132762"] }
+  ],
   "whatsapp": "+256772516988",
   "email": "info@hillprepschool.ac.ug",
   "hours": "TO CONFIRM",
@@ -30,11 +34,16 @@
     "LinkedIn": "https://www.linkedin.com/company/hill-preparatoryschool/"
   },
   "partners": [
-    "Rotary Club of Ntinda Metro",
-    "Tunaweza Foundation",
-    "Uganda National Examinations Board (UNEB)",
-    "Watoto Church",
-    "KCCA",
-    "EducateMe"
+    "Special Olympics Uganda & International",
+    "Ashoka (Changemaker School)",
+    "Little Cranes Montessori Kindergarten, Naguru",
+    "Kyambogo University & Secondary School",
+    "NUDIPU (National Union of Disabled Persons of Uganda)",
+    "Fundi Bots",
+    "Ministry of Education and Sports (Inclusive Division)",
+    "Butabika Hospital",
+    "Makerere University & Mulago",
+    "SQUAMI / Vision for Africa",
+    "Uganda National Examinations Board (UNEB)"
   ]
 }

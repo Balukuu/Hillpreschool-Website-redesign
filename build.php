@@ -248,7 +248,14 @@ function contact_list(): string
 {
     $s = data('site');
     $o = '<ul class="contacts"><li>' . icon('pin') . '<span>' . e($s['address']) . '<br>' . e($s['poBox']) . '</span></li>';
-    foreach ($s['phones'] as $p) $o .= '<li>' . icon('phone') . '<a href="' . tel($p) . '">' . e($p) . '</a></li>';
+    if (!empty($s['phoneContacts'])) {
+        foreach ($s['phoneContacts'] as $c) {
+            $links = implode(', ', array_map(fn($p) => '<a href="' . tel($p) . '">' . e($p) . '</a>', $c['numbers']));
+            $o .= '<li>' . icon('phone') . '<span><strong>' . e($c['label']) . ':</strong> ' . $links . '</span></li>';
+        }
+    } else {
+        foreach ($s['phones'] as $p) $o .= '<li>' . icon('phone') . '<a href="' . tel($p) . '">' . e($p) . '</a></li>';
+    }
     $o .= '<li>' . icon('chat') . '<a href="' . wa() . '">WhatsApp us</a></li><li>' . icon('mail') . '<a href="mailto:' . e($s['email']) . '">' . e($s['email']) . '</a></li>';
     return $o . '<li>' . icon('clock') . '<span>' . (is_tbc($s['hours']) ? tbc('opening hours') : e($s['hours'])) . '</span></li></ul>';
 }
