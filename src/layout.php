@@ -51,20 +51,19 @@
 <footer class="site-footer">
 <div class="wrap">
 <div class="foot-about">
-<img src="<?= $CREST ?>" alt="Hill Preparatory School crest" width="90" height="100" loading="lazy">
-<p class="foot-motto"><?= e($site['motto']) ?></p>
+<div class="foot-brand"><img src="<?= $CREST ?>" alt="Hill Preparatory School crest" width="58" height="64" loading="lazy"><div><strong><?= e($site['name']) ?></strong><p class="foot-motto"><?= e($site['motto']) ?></p></div></div>
 <h2>Our mission</h2><p><?= e($site['mission']) ?></p>
 <h2>Our vision</h2><p><?= e($site['vision']) ?></p>
-<h2>Our values</h2><p><?= e(implode(', ', $site['values'])) ?></p>
+<h2>Our values</h2><ul class="foot-values"><?php foreach ($site['values'] as $v) echo '<li>' . e($v) . '</li>' ?></ul>
 </div>
 <div><h2>Find us</h2><?= contact_list() ?></div>
 <div><h2>Quick links</h2><ul class="links">
 <li><a href="<?= u('/admissions/') ?>">Admissions</a></li><li><a href="<?= u('/support-us/') ?>">Support us</a></li><li><a href="<?= u('/gallery/') ?>">Gallery</a></li><li><a href="<?= u('/contact/') ?>">Contact</a></li><li><a href="<?= u('/privacy/') ?>">Privacy</a></li><li><a href="<?= u('/safeguarding/') ?>">Safeguarding</a></li></ul></div>
-<div><h2>Follow us</h2><ul class="links">
-<?php foreach ($site['social'] as $n_ => $u_): ?><li><a href="<?= e($u_) ?>" rel="noopener"><?= e($n_) ?></a></li><?php endforeach ?>
+<div><h2>Follow us</h2><ul class="links foot-social">
+<?php foreach ($site['social'] as $n_ => $u_): ?><li><a href="<?= e($u_) ?>" rel="noopener"><?= e($n_) ?> ↗</a></li><?php endforeach ?>
 </ul></div>
 </div>
-<div class="wrap foot-end"><p>© <span data-year><?= date('Y') ?></span> <?= e($site['name']) ?></p>
+<div class="wrap foot-end"><p>© <span data-year><?= date('Y') ?></span> <?= e($site['name']) ?> <span class="foot-sep" aria-hidden="true">·</span> <span class="foot-credit">Developed by <a href="https://blactec.ug" target="_blank" rel="noopener">BlacTec</a></span></p>
 <button class="easy-btn" type="button" aria-pressed="false"><?= icon('text') ?> Easy read</button></div>
 </footer>
 </body>
