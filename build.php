@@ -259,7 +259,24 @@ function contact_list(): string
     $o .= '<li>' . icon('chat') . '<a href="' . wa() . '">WhatsApp us</a></li><li>' . icon('mail') . '<a href="mailto:' . e($s['email']) . '">' . e($s['email']) . '</a></li>';
     return $o . '<li>' . icon('clock') . '<span>' . (is_tbc($s['hours']) ? tbc('opening hours') : e($s['hours'])) . '</span></li></ul>';
 }
-function partners(): string { return '<ul class="partners">' . implode('', array_map(fn($p) => '<li>' . e($p) . '</li>', data('site')['partners'])) . '</ul>'; }
+function partners(): string
+{
+    global $PARTNER_LOGOS;
+    $out = '<ul class="partners">';
+    foreach (data('site')['partners'] as $p) {
+        $name = is_array($p) ? $p['name'] : $p;
+        $logo = is_array($p) ? ($p['logo'] ?? null) : null;
+        if ($logo && isset($PARTNER_LOGOS[$logo])) {
+            $mark = '<img src="' . $PARTNER_LOGOS[$logo] . '" alt="" loading="lazy" decoding="async">';
+        } else {
+            $words = preg_split('/[\s\/]+/', preg_replace('/[^A-Za-z0-9\s\/]/', '', $name));
+            $mono = strtoupper(substr($words[0] ?? 'P', 0, 1) . substr($words[1] ?? '', 0, 1));
+            $mark = '<span class="partner-mono" aria-hidden="true">' . e($mono) . '</span>';
+        }
+        $out .= '<li class="partner-card"><span class="partner-logo">' . $mark . '</span><span class="partner-name">' . e($name) . '</span></li>';
+    }
+    return $out . '</ul>';
+}
 
 /** Very small Markdown: ## headings, - lists, **bold**, *italic*, [links](https://...). */
 function markdown(string $t): string
@@ -341,6 +358,8 @@ $fonts = fn(string $c) => preg_replace_callback('/\{\{font:([\w-]+)\}\}/', fn($m
 $CORE = min_css($fonts(file_get_contents(ROOT . '/src/css/core.css') . file_get_contents(ROOT . '/src/css/rest.css')));
 $JS   = asset('assets/js/site.js', file_get_contents(ROOT . '/src/js/site.js'));
 $CREST = asset('assets/img/crest.svg', file_get_contents(ROOT . '/src/img/crest.svg'));
+$PARTNER_LOGOS = [];
+foreach (glob(ROOT . '/src/img/partners/*') as $f) $PARTNER_LOGOS[basename($f)] = asset('assets/img/partner-' . basename($f), file_get_contents($f));
 $HEADJS = "var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('easy')==='1')d.classList.add('easy')}catch(e){}";
 
 $big = imagecreatefrompng(ROOT . '/src/img/icon-512.png');

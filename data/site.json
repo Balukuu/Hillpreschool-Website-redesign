@@ -34,16 +34,16 @@
     "LinkedIn": "https://www.linkedin.com/company/hill-preparatoryschool/"
   },
   "partners": [
-    "Special Olympics Uganda & International",
-    "Ashoka (Changemaker School)",
-    "Little Cranes Montessori Kindergarten, Naguru",
-    "Kyambogo University & Secondary School",
-    "NUDIPU (National Union of Disabled Persons of Uganda)",
-    "Fundi Bots",
-    "Ministry of Education and Sports (Inclusive Division)",
-    "Butabika Hospital",
-    "Makerere University & Mulago",
-    "SQUAMI / Vision for Africa",
-    "Uganda National Examinations Board (UNEB)"
+    { "name": "Special Olympics Uganda & International", "logo": "special-olympics.svg" },
+    { "name": "Ashoka (Changemaker School)", "logo": "ashoka.svg" },
+    { "name": "Little Cranes Montessori Kindergarten, Naguru", "logo": null },
+    { "name": "Kyambogo University & Secondary School", "logo": "kyambogo.png" },
+    { "name": "NUDIPU (National Union of Disabled Persons of Uganda)", "logo": "nudipu.png" },
+    { "name": "Fundi Bots", "logo": "fundi-bots.png" },
+    { "name": "Ministry of Education and Sports (Inclusive Division)", "logo": "moes.png" },
+    { "name": "Butabika Hospital", "logo": "butabika.png" },
+    { "name": "Makerere University & Mulago", "logo": "makerere.svg" },
+    { "name": "SQUAMI / Vision for Africa", "logo": null },
+    { "name": "Uganda National Examinations Board (UNEB)", "logo": "uneb.png" }
   ]
 }
