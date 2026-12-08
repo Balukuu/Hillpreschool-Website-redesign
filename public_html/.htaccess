@@ -46,7 +46,7 @@ RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php|
 
 <IfModule mod_headers.c>
 Header always set Strict-Transport-Security "max-age=31536000"
-Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-Ndwpt3M6dslP73bz2/8bmpp5JTotCD9lEbRWhxpFO14='; style-src 'self' 'sha256-MJpLoFOyNqShicY41EEygMYQ2EokfRaF2BEsHfWJpB0='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'"
+Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'sha256-qjlTDvg5t6aVO8TcTs4ylApLiVrVtoxC7x6iCWaRL0Q='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; frame-src https://www.google.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'"
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"

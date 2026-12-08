@@ -14,7 +14,7 @@
 
   /* Mobile menu */
   const btn = $('.menu-btn'), nav = $('#menu');
-  const small = matchMedia('(max-width: 75rem)');
+  const small = matchMedia('(max-width: 70rem)');
   const setMenu = open => {
     btn.setAttribute('aria-expanded', open);
     $('.menu-word').textContent = open ? 'Close' : 'Menu';
@@ -22,7 +22,7 @@
     document.body.classList.toggle('no-scroll', open);
     $('main').inert = $('.site-footer').inert = open;
   };
-  btn.setAttribute('aria-label', 'Menu');
+  // No aria-label: the visible word ("Menu" or "Close") is the button's name, so Voice Control users can say what they see.
   btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', e => {
@@ -30,15 +30,52 @@
   });
   small.addEventListener('change', () => setMenu(false));
 
-  /* Easy read */
-  const easy = $('.easy-btn');
-  const showEasy = on => { root.classList.toggle('easy', on); easy.setAttribute('aria-pressed', on); };
-  showEasy(root.classList.contains('easy'));
-  easy.addEventListener('click', () => {
-    const on = !root.classList.contains('easy');
-    showEasy(on);
-    try { localStorage.setItem('easy', on ? '1' : '0'); } catch { /* private mode */ }
-  });
+  /* Home hero mosaic: click-through to gallery, shifting spotlight and gentle photo crossfades */
+  const heroMap = $('.hero-map');
+  if (heroMap) {
+    const grid = $('.hero-grid', heroMap), chip = $('.hero-chip', heroMap);
+    if (grid && chip) grid.addEventListener('click', () => { location.href = chip.href; });
+    const clusters = $$('.hero-cluster', heroMap);
+    if (clusters.length && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const rows = clusters.map(c => $$('.hero-tile', c));
+      const total = rows[0].length;
+      const pool = JSON.parse(heroMap.dataset.heroPool || '[]');
+      const wideSlots = [0, 4, 5, 8, 9, 12, 13, 18, 20, 21].filter(n => n < total);
+      let tick = 0, pick = 0, paused = false;
+      heroMap.addEventListener('pointerenter', () => { paused = true; });
+      heroMap.addEventListener('pointerleave', () => { paused = false; });
+      const light = step => {
+        const active = new Set([(step * 5 + 1) % total, (step * 5 + 9) % total, (step * 5 + 16) % total]);
+        rows.forEach(tiles => tiles.forEach((t, i) => t.classList.toggle('is-lit', active.has(i))));
+      };
+      light(0);
+      setInterval(() => {
+        if (paused || document.hidden) return;
+        tick++;
+        light(tick);
+        if (tick % 2 === 0 && pool.length && wideSlots.length) {
+          const slot = wideSlots[pick % wideSlots.length];
+          const item = pool[(pick * 3 + 2) % pool.length];
+          pick++;
+          const preload = new Image();
+          preload.onload = () => {
+            rows.forEach(tiles => tiles[slot]?.classList.add('is-swapping'));
+            setTimeout(() => {
+              rows.forEach(tiles => {
+                const pic = tiles[slot];
+                if (!pic) return;
+                const src = $('source', pic), im = $('img', pic);
+                if (src) src.srcset = item.srcset;
+                if (im) im.src = item.src;
+                pic.classList.remove('is-swapping');
+              });
+            }, 340);
+          };
+          preload.src = item.src;
+        }
+      }, 2600);
+    }
+  }
 
   /* Fade and rise */
   if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -49,14 +86,15 @@
       if (el.classList.contains('rise')) el.classList.add('seen');
       io.unobserve(el);
     }), { rootMargin: '0px 0px -6% 0px' });
-    $$('.band .heading, .ways li, .mosaic, .wins li, .cards .card, .steps li').forEach(el => io.observe(el));
+    $$('.band .heading, .facts dl > div, .ways li, .mosaic, .wins li, .creed > div, .cards .card, .steps li, .service, .help-ways li, .faq details, .partners li, .contact-cards li, .contact-panel, .about-stats > div, .about-pillars li, .purpose-card, .value-cards li, .about-bento figure, .about-trust-card, .learn-jumps a, .stage-card, .subject-grid li, .activity-card, .snc-callout, .therapy-promises li, .adm-path, .adm-classes li, .adm-info-card, .adm-side, .events-panel, .social-cards li, .gallery li').forEach(el => io.observe(el));
   }
 
-  /* Filters: news and gallery */
+  /* Filters: news, services and gallery */
   $$('[data-filter]').forEach(box => {
-    const items = $$('[data-cat]', box), buttons = $$('.filters button', box);
+    const items = $$('[data-cat]', box), buttons = $$('.filters button', box), gal = $('.gallery', box);
     buttons.forEach(b => b.addEventListener('click', () => {
       buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (gal) gal.classList.toggle('is-filtered', !!b.dataset.show);
       let n = 0;
       items.forEach(i => {
         const show = !b.dataset.show || i.dataset.cat.split('|').includes(b.dataset.show);
@@ -72,8 +110,8 @@
   if (gallery && window.HTMLDialogElement) {
     const box = document.createElement('dialog');
     box.className = 'lightbox';
-    box.setAttribute('aria-label', 'Photo');
-    box.innerHTML = '<button class="close" type="button">Close</button><figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><div class="turn"><button type="button" data-step="-1">Previous</button><button type="button" data-step="1">Next</button></div>';
+    box.setAttribute('aria-label', 'Photo viewer');
+    box.innerHTML = '<div class="lb-top"><span class="lb-count" aria-live="polite"></span><button class="close" type="button">Close</button></div><figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><div class="turn"><button type="button" data-step="-1">← Previous</button><button type="button" data-step="1">Next →</button></div>';
     document.body.append(box);
     let list = [], at = 0;
     const show = i => {
@@ -82,6 +120,7 @@
       $('img', box).src = list[at].href;
       $('img', box).alt = alt;
       $('figcaption', box).textContent = alt;
+      $('.lb-count', box).textContent = `${at + 1} of ${list.length}`;
     };
     gallery.addEventListener('click', e => {
       const a = e.target.closest('a');

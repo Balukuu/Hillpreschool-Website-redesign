@@ -169,22 +169,182 @@ function img(string $slug, string $sizes = '100vw', array $o = []): string
     return '<picture' . (empty($o['class']) ? '' : ' class="' . $o['class'] . '"') . '><source type="image/webp" srcset="' . $p['set'] . '" sizes="' . $sizes . '">'
         . '<img src="' . $p['jpg'] . '" alt="' . e($o['alt'] ?? alt($slug)) . '" width="' . $p['w'] . '" height="' . $p['h'] . '" ' . $load . '></picture>';
 }
-/** 1200x630 picture that WhatsApp and Facebook show when a page is shared. */
-function share_image(string $slug): string
+/** 1200x630 picture that WhatsApp, X, Facebook and LinkedIn show when a page link is shared. */
+function share_fonts(): ?array
 {
-    $src = glob(ROOT . "/photos/$slug.*")[0];
-    $name = "share-$slug-" . substr(md5_file($src) . md5_file(ROOT . '/src/img/share-band.png'), 0, 6) . '.jpg';
+    static $pair = false;
+    if ($pair !== false) return $pair;
+    $find = function (array $paths): ?string {
+        foreach ($paths as $p) if (is_file($p)) return $p;
+        return null;
+    };
+    $bold = $find([
+        ROOT . '/src/fonts/share-bold.ttf',
+        'C:/Windows/Fonts/segoeuib.ttf',
+        'C:/Windows/Fonts/arialbd.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+        '/usr/share/fonts/liberation-sans/LiberationSans-Bold.ttf',
+        '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf',
+        '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
+    ]);
+    $reg = $find([
+        ROOT . '/src/fonts/share-regular.ttf',
+        'C:/Windows/Fonts/segoeui.ttf',
+        'C:/Windows/Fonts/arial.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+        '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf',
+        '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf',
+        '/usr/share/fonts/dejavu/DejaVuSans.ttf',
+    ]) ?? $bold;
+    return $pair = ($bold && function_exists('imagettftext')) ? [$bold, $reg] : null;
+}
+function ttf_advance(float $size, string $font, string $text): int
+{
+    if ($text === '') return 0;
+    $b1 = imagettfbbox($size, 0, $font, $text . 'I');
+    $b2 = imagettfbbox($size, 0, $font, 'I');
+    return ($b1[2] - $b1[0]) - ($b2[2] - $b2[0]);
+}
+function fill_rrect($im, int $x, int $y, int $w, int $h, int $r, int $col): void
+{
+    imagefilledrectangle($im, $x + $r, $y, $x + $w - $r - 1, $y + $h - 1, $col);
+    imagefilledrectangle($im, $x, $y + $r, $x + $w - 1, $y + $h - $r - 1, $col);
+    $d = $r * 2;
+    imagefilledellipse($im, $x + $r, $y + $r, $d, $d, $col);
+    imagefilledellipse($im, $x + $w - $r - 1, $y + $r, $d, $d, $col);
+    imagefilledellipse($im, $x + $r, $y + $h - $r - 1, $d, $d, $col);
+    imagefilledellipse($im, $x + $w - $r - 1, $y + $h - $r - 1, $d, $d, $col);
+}
+function split_headline_card(string $title, string $sub): array
+{
+    $words = preg_split('/\s+/', trim($title));
+    $n = count($words);
+    if ($n <= 3) return ['', '', $title, $sub];
+    $goldCount = $n >= 6 ? 3 : 2;
+    $gold = implode(' ', array_slice($words, -$goldCount));
+    $rest = array_slice($words, 0, -$goldCount);
+    $cut = (int)ceil(count($rest) * .68);
+    $line1 = implode(' ', array_slice($rest, 0, $cut));
+    $prefix = array_slice($rest, $cut);
+    return [$line1, $prefix ? implode(' ', $prefix) . ' ' : '', rtrim($gold, '.') . '.', $sub];
+}
+function share_image(string $slug, array $card = [], string $key = ''): string
+{
+    $defaultCard = ['Every Child Belongs Here,', 'Where ', 'Abilities Shine.', 'Nursery, Primary & Special Needs  ·  Naguru, Kampala'];
+    [$line1, $line2Pre, $line2Gold, $sub] = $card ?: $defaultCard;
+    $src = glob(ROOT . "/photos/$slug.*")[0] ?? glob(ROOT . '/photos/pupils-singing-playground.*')[0];
+    [$sw0, $sh0] = getimagesize($src);
+    if ($sw0 < 600) {
+        $fallback = str_contains($slug, 'swim') ? 'pool-and-lawn' : 'pupils-singing-playground';
+        $src = glob(ROOT . "/photos/$fallback.*")[0];
+    }
+    $fonts = share_fonts();
+    $sig = md5_file($src) . md5_file(ROOT . '/src/img/icon-512.png') . json_encode([$line1, $line2Pre, $line2Gold, $sub, (bool)$fonts, 'v3']);
+    $tag = $key ?: $slug;
+    $name = "share-$tag-" . substr(md5($sig), 0, 6) . '.jpg';
     $f = OUT . "/assets/img/$name";
     if (!is_file($f)) {
-        $im = imagecreatefromstring(file_get_contents($src)); imagepalettetotruecolor($im);
+        $im = imagecreatefromstring(file_get_contents($src));
+        imagepalettetotruecolor($im);
         $k = max(1200 / imagesx($im), 630 / imagesy($im));
         $cw = (int)(1200 / $k); $ch = (int)(630 / $k);
         $o = imagecreatetruecolor(1200, 630);
-        imagecopyresampled($o, $im, 0, 0, intdiv(imagesx($im) - $cw, 2), (int)((imagesy($im) - $ch) * .25), 1200, 630, $cw, $ch);
-        $band = imagecreatefrompng(ROOT . '/src/img/share-band.png');
+        $focusY = $slug === 'pupils-garden-path' ? .58 : .22;
+        imagecopyresampled($o, $im, 0, 0, intdiv(imagesx($im) - $cw, 2), (int)((imagesy($im) - $ch) * $focusY), 1200, 630, $cw, $ch);
         imagealphablending($o, true);
-        imagecopy($o, $band, 0, 460, 0, 0, 1200, 170);
-        imagejpeg($o, $f, 80);
+
+        // Smooth atmospheric top-right subtle vignette + deep midnight-navy bottom gradient
+        for ($y = 0; $y < 180; $y++) {
+            $t = 1 - ($y / 180);
+            $a = 127 - (int)round(16 * $t * $t);
+            if ($a < 127) imagefilledrectangle($o, 0, $y, 1199, $y, imagecolorallocatealpha($o, 10, 18, 52, $a));
+        }
+        $yStart = 205;
+        for ($y = $yStart; $y < 630; $y++) {
+            $t = ($y - $yStart) / (629 - $yStart);
+            $ease = $t * $t * (3 - 2 * $t);
+            $opacity = min(.94, $ease * .95);
+            $a = 127 - (int)round($opacity * 127);
+            imagefilledrectangle($o, 0, $y, 1199, $y, imagecolorallocatealpha($o, 11, 21, 62, $a));
+        }
+
+        if ($fonts) {
+            [$bold, $reg] = $fonts;
+            $s = data('site');
+            $bTitle = strtoupper($s['name']);
+            $bMotto = '“' . strtoupper($s['motto']) . '”';
+            $tw1 = ttf_advance(11.5, $bold, $bTitle);
+            $tw2 = ttf_advance(8.2, $reg, $bMotto);
+            $pillW = max($tw1, $tw2) + 114;
+            $pillH = 92;
+            $pillX = 1200 - 46 - $pillW;
+            $pillY = 40;
+
+            // Supersampled 2x rounded white badge + clean non-overlapping soft shadow
+            $pad = 16;
+            $cw2 = ($pillW + $pad * 2) * 2;
+            $ch2 = ($pillH + $pad * 2) * 2;
+            $badge2x = imagecreatetruecolor($cw2, $ch2);
+            imagealphablending($badge2x, false);
+            imagesavealpha($badge2x, true);
+            imagefill($badge2x, 0, 0, imagecolorallocatealpha($badge2x, 0, 0, 0, 127));
+            for ($sh = 10; $sh >= 2; $sh -= 2) {
+                $sa = 127 - (int)round((12 - $sh) * 2.2);
+                fill_rrect($badge2x, $pad * 2 - $sh, $pad * 2 + 8 - $sh, $pillW * 2 + $sh * 2, $pillH * 2 + $sh * 2, 38 + $sh, imagecolorallocatealpha($badge2x, 8, 15, 46, $sa));
+            }
+            fill_rrect($badge2x, $pad * 2, $pad * 2, $pillW * 2, $pillH * 2, 38, imagecolorallocatealpha($badge2x, 255, 255, 255, 0));
+            imagecopyresampled($o, $badge2x, $pillX - $pad, $pillY - $pad, 0, 0, $pillW + $pad * 2, $pillH + $pad * 2, $cw2, $ch2);
+
+            // School crest inside white pill
+            $crest = imagecreatefrompng(ROOT . '/src/img/icon-512.png');
+            imagepalettetotruecolor($crest);
+            imagecopyresampled($o, $crest, $pillX + 16, $pillY + 11, 34, 18, 66, 70, 444, 476);
+
+            $navy = imagecolorallocate($o, 20, 33, 92);
+            $muted = imagecolorallocate($o, 75, 80, 101);
+            imagettftext($o, 11.5, 0, $pillX + 94, $pillY + 43, $navy, $bold, $bTitle);
+            imagettftext($o, 8.2, 0, $pillX + 94, $pillY + 64, $muted, $reg, $bMotto);
+
+            // Dynamic bottom-left two-tone headline + subtitle
+            $white = imagecolorallocate($o, 255, 255, 255);
+            $gold  = imagecolorallocate($o, 245, 197, 49);
+            $subCol = imagecolorallocatealpha($o, 232, 240, 255, 10);
+            $shad  = imagecolorallocatealpha($o, 5, 10, 32, 72);
+
+            $pt = 40.0;
+            while ($pt > 26.0 && max(ttf_advance($pt, $bold, $line1), ttf_advance($pt, $bold, $line2Pre . $line2Gold)) > 1076) {
+                $pt -= 2.0;
+            }
+            $x0 = 60;
+            $lineGap = (int)round($pt * 1.56);
+            $y2 = 524;
+            $y1 = $y2 - $lineGap;
+            if ($line1 !== '') {
+                imagettftext($o, $pt, 0, $x0, $y1 + 2, $shad, $bold, $line1);
+                imagettftext($o, $pt, 0, $x0, $y1, $white, $bold, $line1);
+            } else {
+                $y2 = 508;
+            }
+            $preW = ttf_advance($pt, $bold, $line2Pre);
+            if ($line2Pre !== '') {
+                imagettftext($o, $pt, 0, $x0, $y2 + 2, $shad, $bold, $line2Pre);
+                imagettftext($o, $pt, 0, $x0, $y2, $white, $bold, $line2Pre);
+            }
+            imagettftext($o, $pt, 0, $x0 + $preW, $y2 + 2, $shad, $bold, $line2Gold);
+            imagettftext($o, $pt, 0, $x0 + $preW, $y2, $gold, $bold, $line2Gold);
+
+            if ($sub !== '') {
+                imagettftext($o, 16.5, 0, $x0, $y2 + 48, $shad, $reg, $sub);
+                imagettftext($o, 16.5, 0, $x0, $y2 + 46, $subCol, $reg, $sub);
+            }
+        } else {
+            $band = imagecreatefrompng(ROOT . '/src/img/share-band.png');
+            imagecopy($o, $band, 0, 460, 0, 0, 1200, 170);
+        }
+        imageinterlace($o, true);
+        imagejpeg($o, $f, 86);
     }
     $GLOBALS['KEEP'][] = $name;
     return u("/assets/img/$name");
@@ -216,31 +376,56 @@ function icon(string $n): string
     ];
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' . $i[$n] . '</svg>';
 }
+function social_logo(string $name): string
+{
+    static $ig = 0;
+    return match ($name) {
+        'Facebook' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.93-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z"/></svg>',
+        'Instagram' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-' . (++$ig) . '" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig-' . $ig . ')"/><rect x="3.7" y="3.7" width="16.6" height="16.6" rx="4.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="17.1" cy="6.9" r="1.15" fill="#fff"/></svg>',
+        'TikTok' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0f1419"/><g transform="translate(3.1 2.6) scale(.76)"><path fill="#25F4EE" transform="translate(-.7 -.6)" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.05.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/><path fill="#FE2C55" transform="translate(.7 .6)" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.05.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/><path fill="#fff" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.05.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></g></svg>',
+        'YouTube' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF0000" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81z"/><path fill="#fff" d="M9.6 15.6V8.4l6.27 3.6-6.27 3.6z"/></svg>',
+        'X' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0f1419"/><path fill="#fff" d="M13.32 10.77 18.42 4.85h-1.21l-4.43 5.14-3.54-5.14H5.16l5.35 7.78-5.35 6.22h1.21l4.68-5.44 3.74 5.44h4.08l-5.55-8.08zm-1.66 1.92-.54-.77-4.32-6.18h1.86l3.48 4.98.54.77 4.53 6.48h-1.86l-3.69-5.28z"/></svg>',
+        'LinkedIn' => '<svg class="social-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+        default => icon('people'),
+    };
+}
 function heading(string $eyebrow, string $title, string $intro = '', string $id = ''): string
 {
     return '<div class="heading"><p class="eyebrow">' . e($eyebrow) . '</p><h2' . ($id ? " id=\"$id\"" : '') . '>' . $title . '</h2>' . ($intro ? "<p class=\"lead\">$intro</p>" : '') . '</div>';
 }
 function page_head(string $title, string $intro, ?string $photo = null, string $buttons = ''): string
 {
-    $crumb = '<nav class="crumbs" aria-label="Breadcrumb"><ol>';
-    $trail = $GLOBALS['TRAIL'];
-    foreach ($trail as $i => [$n, $p]) $crumb .= $i === count($trail) - 1 ? '<li aria-current="page">' . e($n) . '</li>' : '<li><a href="' . u($p) . '">' . e($n) . '</a></li>';
-    return '<section class="page-head' . ($photo ? ' has-photo' : '') . '"><div class="wrap"><div class="page-head-text">' . $crumb . '</ol></nav><h1>' . e($title) . '</h1><p class="lead">' . $intro . '</p>'
+    return '<section class="page-head' . ($photo ? ' has-photo' : '') . '"><div class="wrap"><div class="page-head-text"><h1>' . e($title) . '</h1><p class="lead">' . $intro . '</p>'
         . ($buttons ? "<p class=\"buttons\">$buttons</p>" : '') . '</div>' . ($photo ? img($photo, '(min-width: 60rem) 340px, 60vw', ['class' => 'ring', 'eager' => true]) : '') . '</div></section>';
 }
 function news_card(array $n, string $h = 'h3'): string
 {
-    $pic = $n['image'] ? img($n['image'], '(min-width: 60rem) 370px, (min-width: 40rem) 46vw, 92vw', ['alt' => alt($n['image'], $n['imageAlt'] ?? '')])
-        : '<div class="pattern" aria-hidden="true">' . icon(['Sports' => 'trophy', 'Inclusion' => 'heart', 'Events' => 'calendar', 'Notices' => 'clipboard'][$n['category']] ?? 'people') . '</div>';
-    return '<article class="card news-card" data-cat="' . e($n['category']) . '"><div class="card-inner"><div class="card-pic">' . $pic . '</div><div class="card-body"><' . $h . '><a href="' . u("/news/{$n['slug']}/") . '">' . e($n['title']) . '</a></' . $h . '><p class="meta">' . e($n['category']) . '</p><p class="card-sum">' . e($n['summary']) . '</p><ul class="card-tags" aria-label="Details"><li><time datetime="' . $n['date'] . '">' . nice_date($n['date']) . '</time></li><li>' . e($n['category']) . '</li><li>Read story ↗</li></ul></div></div></article>';
+    $catIcon = ['Sports' => 'trophy', 'Inclusion' => 'heart', 'Events' => 'calendar', 'Notices' => 'clipboard'][$n['category']] ?? 'people';
+    $pic = $n['image']
+        ? img($n['image'], '(min-width: 60rem) 370px, (min-width: 40rem) 46vw, 92vw', ['alt' => alt($n['image'], $n['imageAlt'] ?? '')])
+        : '<div class="pattern" aria-hidden="true"><span class="pattern-ring">' . icon($catIcon) . '</span></div>';
+    return '<article class="card news-card" data-cat="' . e($n['category']) . '">'
+        . '<div class="card-pic">' . $pic . '<span class="card-cat">' . e($n['category']) . '</span></div>'
+        . '<div class="card-body">'
+        . '<p class="card-date"><time datetime="' . $n['date'] . '">' . nice_date($n['date']) . '</time></p>'
+        . '<' . $h . '><a href="' . u("/news/{$n['slug']}/") . '">' . e($n['title']) . '</a></' . $h . '>'
+        . '<p class="card-sum">' . e($n['summary']) . '</p>'
+        . '<span class="card-cta" aria-hidden="true">Read story <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
+        . '</div></article>';
 }
 function event_list(array $events): string
 {
     if (!$events) return '<p>New dates are coming soon. Sign up for parent updates and we will let you know.</p>';
     $o = '<ul class="events">';
     foreach ($events as $ev) {
-        $when = $ev['date'] ? nice_date($ev['date']) . ($ev['endDate'] && $ev['endDate'] !== $ev['date'] ? ' to ' . nice_date($ev['endDate']) : '') . ($ev['time'] ? ', ' . e($ev['time']) : '') : tbc('dates');
-        $o .= '<li class="event" data-ends="' . ($ev['endDate'] ?: $ev['date']) . '">' . icon('calendar') . '<div><h3>' . e($ev['title']) . "</h3><p>$when</p><p class=\"meta\">" . e($ev['type']) . ($ev['place'] ? ' <span aria-hidden="true">·</span> ' . e($ev['place']) : '') . '</p></div></li>';
+        $ts = $ev['date'] ? strtotime($ev['date']) : false;
+        $badge = $ts
+            ? '<span class="event-cal" aria-hidden="true"><strong>' . date('d', $ts) . '</strong><small>' . date('M', $ts) . '</small></span>'
+            : '<span class="event-cal is-tbc" aria-hidden="true">' . icon('calendar') . '</span>';
+        $when = $ev['date']
+            ? nice_date($ev['date']) . ($ev['endDate'] && $ev['endDate'] !== $ev['date'] ? ' to ' . nice_date($ev['endDate']) : '') . ($ev['time'] ? ', ' . e($ev['time']) : '')
+            : '<span class="date-soon">Dates to be confirmed</span>';
+        $o .= '<li class="event" data-ends="' . ($ev['endDate'] ?: $ev['date']) . '">' . $badge . '<div><h3>' . e($ev['title']) . "</h3><p class=\"event-when\">$when</p><p class=\"meta\">" . e($ev['type']) . ($ev['place'] ? ' <span aria-hidden="true">·</span> ' . e($ev['place']) : '') . '</p></div></li>';
     }
     return "$o</ul>";
 }
@@ -316,7 +501,7 @@ function form(string $id): string
         $h .= field("$id-$k", $k, $f);
     }
     $h .= $open === 'div' ? '</div>' : '</fieldset>';
-    return $h . '<div class="form-status" role="alert" tabindex="-1" hidden data-phone="' . e($s['phones'][0]) . '" data-tel="' . tel($s['phones'][0]) . '" data-wa="' . wa() . '"></div><button class="btn btn-dark" type="submit">' . e($form['button']) . '</button></form>';
+    return $h . '<div class="form-status" role="alert" tabindex="-1" hidden data-phone="' . e($s['phones'][0]) . '" data-tel="' . tel($s['phones'][0]) . '" data-wa="' . wa() . '"></div><button class="btn btn-primary" type="submit">' . e($form['button']) . '</button></form>';
 }
 function field(string $id, string $k, array $f): string
 {
@@ -360,7 +545,7 @@ $JS   = asset('assets/js/site.js', file_get_contents(ROOT . '/src/js/site.js'));
 $CREST = asset('assets/img/crest.svg', file_get_contents(ROOT . '/src/img/crest.svg'));
 $PARTNER_LOGOS = [];
 foreach (glob(ROOT . '/src/img/partners/*') as $f) $PARTNER_LOGOS[basename($f)] = asset('assets/img/partner-' . basename($f), file_get_contents($f));
-$HEADJS = "var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('easy')==='1')d.classList.add('easy')}catch(e){}";
+$HEADJS = "document.documentElement.classList.add('js');";
 
 $big = imagecreatefrompng(ROOT . '/src/img/icon-512.png');
 foreach ([512, 192, 180, 32] as $px) {
@@ -385,7 +570,7 @@ function school_schema(): array
     if ($s['openingHoursSchema']) $o['openingHours'] = $s['openingHoursSchema'];
     return $o;
 }
-$HOME_SHARE = share_image('pupils-singing-playground');
+$HOME_SHARE = share_image('pupils-singing-playground', ['Every Child Belongs Here,', 'Where ', 'Abilities Shine.', 'Nursery, Primary & Special Needs  ·  Naguru, Kampala'], 'home');
 $sitemap = []; $USED = []; $warn = [];
 
 function page(string $url, string $file, array $vars = []): void
@@ -407,7 +592,8 @@ function page(string $url, string $file, array $vars = []): void
     $graph = [school_schema(), ...$schema];
     if ($TRAIL) $graph[] = ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $t[0], 'item' => $site['url'] . $t[1]], $TRAIL, array_keys($TRAIL))];
     $jsonld = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
-    $share = origin($site['url']) . share_image($meta['share'] ?? 'pupils-singing-playground');
+    $shareKey = trim($url, '/') ? str_replace('/', '-', trim($url, '/')) : 'home';
+    $share = origin($site['url']) . share_image($meta['share'] ?? 'pupils-singing-playground', $meta['card'] ?? [], $shareKey);
     ob_start();
     require ROOT . '/src/layout.php';
     $html = preg_replace('/>\s+</', "> <", ob_get_clean());
@@ -423,7 +609,15 @@ foreach ($news as $n) {
     $t = $n['title'];
     $title = mb_strlen("$t | Hill Prep") <= 60 ? "$t | Hill Prep" : (mb_strlen($t) <= 60 ? $t : mb_substr($t, 0, mb_strrpos(mb_substr($t, 0, 58), ' ')) . '…');
     $desc = mb_strlen($n['summary']) <= 155 ? $n['summary'] : mb_substr($n['summary'], 0, mb_strrpos(mb_substr($n['summary'], 0, 153), ' ')) . '…';
-    $meta = ['name' => $t, 'title' => $title, 'desc' => $desc, 'parent' => [['News & Events', '/news/']], 'lastmod' => $n['date'], 'type' => 'article'];
+    $meta = [
+        'name' => $t,
+        'title' => $title,
+        'desc' => $desc,
+        'parent' => [['News & Events', '/news/']],
+        'lastmod' => $n['date'],
+        'type' => 'article',
+        'card' => split_headline_card($t, $n['category'] . '  ·  ' . nice_date($n['date']) . '  ·  Naguru, Kampala'),
+    ];
     if ($n['image']) $meta['share'] = $n['image'];
     page("/news/{$n['slug']}/", 'article', ['n' => $n, 'meta' => $meta]);
 }

@@ -1,28 +1,66 @@
 <section class="hero">
 <div class="wrap">
 <div class="hero-text">
-<h1>Every Child <img class="hero-crest" src="<?= $CREST ?>" alt="" width="34" height="38"> Belongs Here,<br class="hero-br"> Where <em>Abilities</em> Shine Together <span class="hero-pill" aria-hidden="true"><?= img('school-band-on-stage', '160px', ['eager' => true]) ?></span></h1>
-<p class="lead">A nurturing Nursery and Primary school in Naguru, Kampala, offering the Ugandan curriculum where children of all abilities learn and grow together, since <?= $site['founded'] ?>.</p>
-<p class="buttons"><a class="btn btn-dark" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a school visit</a></p>
+<p class="hero-kicker"><span class="hero-kicker-icon" aria-hidden="true"><?= icon('pin') ?></span>Inclusive Nursery &amp; Primary · Naguru, Kampala</p>
+<h1>Every child belongs here,<br class="hero-br"> where <em>abilities</em> shine together</h1>
+<p class="lead">A nurturing school offering the Ugandan curriculum where children of all abilities learn, play and grow side by side, since <?= $site['founded'] ?>.</p>
+<p class="buttons"><a class="btn btn-primary" href="<?= u('/admissions/#apply') ?>">Apply now</a> <a class="btn btn-line" href="<?= u('/admissions/#visit') ?>">Book a visit</a></p>
+</div>
 </div>
 <?php
-$heroPool = array_map(function ($slug) {
+/* School-life street-block mosaic: varied photo blocks separated by crisp white streets,
+   gently panning and crossfading, fading smoothly into white around a bottom-centred gallery pill.
+   Group and campus photos only: the single-child close-ups wait for confirmed consent. */
+$galleryCount = count(array_filter(data('photos'), fn($p) => !empty($p['gallery'])));
+$heroBlocks = [
+    ['pool-and-lawn', 'w'],
+    ['cultural-dance', 't'],
+    ['pupils-garden-path', 't'],
+    ['first-aid-lesson', 's'],
+    ['basketball-league-trophy', 'w'],
+    ['covered-walkway', 'w'],
+    ['classroom-lesson', 's'],
+    ['school-entrance', 's'],
+    ['pool-and-classrooms', 'w'],
+    ['pupils-singing-playground', 'lg'],
+    ['basketball-match', 't'],
+    ['cooking-together', 's'],
+    ['campus-flower-garden', 'w'],
+    ['basketball-school-court', 'lg'],
+    ['swimming-gala-trophies', 's'],
+    ['campus-courtyard', 't'],
+    ['campus-ramp', 't'],
+    ['basketball-champions', 's'],
+    ['campus-trees', 'w'],
+    ['school-from-the-road', 't'],
+    ['school-band-on-stage', 'lg'],
+    ['school-vans', 'w'],
+    ['cultural-dance', 't'],
+    ['nursery-circle-time', 's'],
+    ['first-aid-lesson', 's'],
+];
+$heroSwapPool = array_map(function ($slug) {
     $p = photo($slug);
-    return ['src' => $p['jpg'], 'srcset' => $p['set'], 'alt' => alt($slug)];
-}, ['pupils-singing-square', 'drum-practice', 'cultural-dance', 'basketball-school-court', 'bass-guitar-practice', 'school-band-on-stage', 'basketball-league-trophy', 'pupils-garden-path', 'basketball-match', 'pool-and-lawn', 'school-entrance', 'campus-courtyard']);
+    return ['slug' => $slug, 'src' => $p['jpg'], 'srcset' => $p['set']];
+}, ['pool-and-lawn', 'basketball-league-trophy', 'covered-walkway', 'pool-and-classrooms', 'campus-flower-garden', 'campus-trees', 'school-vans', 'pupils-singing-playground', 'school-band-on-stage', 'basketball-school-court']);
 ?>
-<div class="hero-cards" data-hero-pool="<?= e(json_encode($heroPool, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">
-<?= img('pupils-singing-square', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
-<?= img('drum-practice', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card', 'eager' => true]) ?>
-<?= img('cultural-dance', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
-<?= img('basketball-school-court', '(min-width: 48rem) 240px, 44vw', ['class' => 'hero-card']) ?>
-</div>
+<div class="hero-map" data-hero-pool="<?= e(json_encode($heroSwapPool, JSON_UNESCAPED_SLASHES)) ?>">
+<div class="hero-grid" aria-hidden="true"><div class="hero-track">
+<?php for ($copy = 0; $copy < 2; $copy++): ?>
+<div class="hero-cluster"><?php foreach ($heroBlocks as $idx => [$slug, $kind]):
+    $sizes = $kind === 'lg' ? '(min-width: 48rem) 240px, 180px' : '(min-width: 48rem) 180px, 130px';
+    $cls = 'hero-tile b' . ($idx + 1) . ($kind === 'lg' ? ' hero-tile-lg' : '') . ($kind === 'w' ? ' hero-tile-w' : '');
+    echo img($slug, $sizes, ['class' => $cls, 'alt' => '', 'eager' => $copy === 0 && ($idx === 9 || $idx === 13)]);
+endforeach ?></div>
+<?php endfor ?>
+</div></div>
+<a class="hero-chip" href="<?= u('/gallery/') ?>"><span class="hero-chip-count"><?= $galleryCount ?></span> photos of school life <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 </section>
 <section class="facts" aria-label="The school in numbers">
 <dl class="wrap">
 <div><dt>Teaching children for</dt><dd><span data-years-since="<?= $site['founded'] ?>"><?= date('Y') - $site['founded'] ?></span> years</dd><dd class="small">Since <?= $site['founded'] ?></dd></div>
-<div><dt>Pupils at the school</dt><dd><?= tbc('exact number') ?></dd><dd class="small">Nursery to P.6</dd></div>
+<?php if (!is_tbc($site['pupils'])): ?><div><dt>Pupils at the school</dt><dd><?= e($site['pupils']) ?></dd><dd class="small">Nursery to P.6</dd></div><?php endif ?>
 <div><dt>Differently abled</dt><dd>About <?= $site['specialNeedsShare'] ?></dd><dd class="small">Of all our pupils</dd></div>
 <div><dt>Classes open</dt><dd>Nursery to P.6</dd><dd class="small">Admissions open</dd></div>
 </dl>
@@ -47,7 +85,7 @@ $heroPool = array_map(function ($slug) {
 <div class="wrap split">
 <div>
 <?= heading('Therapy and support', 'Extra help, under the same roof', 'Worried about how your child speaks, moves, learns or copes? You can talk to us first.') ?>
-<p><a class="btn btn-navy" href="<?= u('/therapy-support/') ?>">See all support services</a></p>
+<p><a class="btn btn-primary" href="<?= u('/therapy-support/') ?>">See all support services</a></p>
 </div>
 <ul class="service-icons">
 <?php foreach (array_slice(data('services'), 0, 6) as $s): ?><li><a href="<?= u('/therapy-support/#' . $s['id']) ?>"><?= icon($s['icon']) ?><span><?= e($s['name']) ?></span></a></li><?php endforeach ?>
@@ -84,7 +122,7 @@ $heroPool = array_map(function ($slug) {
 <div class="wrap">
 <?= heading('News and events', 'What has been happening') ?>
 <div class="cards"><?php foreach (array_slice($news, 0, 2) as $n) echo news_card($n) ?>
-<div class="card dates"><h3>Coming up</h3><?= str_replace(['<h3>', '</h3>'], ['<h4>', '</h4>'], event_list(array_slice($events, 0, 3))) ?></div></div>
+<div class="card dates"><div class="dates-head"><span class="dates-icon" aria-hidden="true"><?= icon('calendar') ?></span><div><span class="dates-eyebrow">School calendar</span><h3>Coming up</h3></div></div><div class="dates-body"><?= str_replace(['<h3>', '</h3>'], ['<h4>', '</h4>'], event_list(array_slice($events, 0, 3))) ?><p class="dates-foot"><a class="more" href="<?= u('/contact/#updates') ?>">Get term reminders</a></p></div></div></div>
 <p><a class="more" href="<?= u('/news/') ?>">All news and events</a></p>
 </div>
 </section>
@@ -109,7 +147,7 @@ $heroPool = array_map(function ($slug) {
 <div>
 <?= heading('Visit us', 'Come and feel the welcome', 'Walk around, meet the teachers and ask us anything.') ?>
 <?= contact_list() ?>
-<p class="buttons"><a class="btn btn-red" href="<?= u('/admissions/#visit') ?>">Book a visit</a> <a class="btn btn-line" href="<?= u('/contact/#map') ?>">See the map</a></p>
+<p class="buttons"><a class="btn btn-primary" href="<?= u('/admissions/#visit') ?>">Book a visit</a> <a class="btn btn-line" href="<?= u('/contact/#map') ?>">See the map</a></p>
 </div>
 </div>
 </section>
