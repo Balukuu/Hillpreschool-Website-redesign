@@ -110,7 +110,7 @@
 
 <section class="band sky">
 <div class="wrap">
-<?= heading('Thank you', 'The partners beside us', 'Grateful for the institutions, hospitals, universities and changemaker networks walking with Hill Prep.') ?>
+<?= heading('Thank you', 'The partners beside us', 'Grateful for the institutions, hospitals, universities, clubs, parishes and school networks walking with Hill Prep.') ?>
 <?= partners() ?>
 </div>
 </section>

@@ -42,8 +42,14 @@
     { "name": "Fundi Bots", "logo": "fundi-bots.png" },
     { "name": "Ministry of Education and Sports (Inclusive Division)", "logo": "moes.png" },
     { "name": "Butabika Hospital", "logo": "butabika.png" },
-    { "name": "Makerere University & Mulago", "logo": "makerere.svg" },
+    { "name": "Makerere University / Mulago Hospital", "logo": "makerere.svg" },
     { "name": "SQUAMI / Vision for Africa", "logo": null },
-    { "name": "Uganda National Examinations Board (UNEB)", "logo": "uneb.png" }
+    { "name": "Uganda National Examinations Board (UNEB)", "logo": "uneb.png" },
+    { "name": "Back Up Uganda", "logo": "back-up-uganda.png" },
+    { "name": "Kyaninga Education Hub", "logo": "kyaninga-education-hub.png" },
+    { "name": "St Jude Parish", "logo": "st-jude-parish.png" },
+    { "name": "Naguru Lions Club", "logo": "naguru-lions-club.png" },
+    { "name": "Private Education Development Network (PEDN)", "logo": "pedn.png" },
+    { "name": "Nakawa Private Education Schools", "logo": null }
   ]
 }
