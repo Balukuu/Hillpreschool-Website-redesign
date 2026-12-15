@@ -47,7 +47,6 @@ $wideSlugs = ['pupils-singing-playground', 'basketball-school-court', 'pool-and-
 <?= img($slug, $sizes) ?>
 <span class="gal-tag" aria-hidden="true"><?= e($p['gallery'][0]) ?></span>
 <span class="gal-overlay" aria-hidden="true">
-<span class="gal-cap"><?= e($p['alt']) ?></span>
 <span class="gal-zoom"><svg class="icon" viewBox="0 0 24 24"><path d="M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6"/></svg></span>
 </span>
 </a>

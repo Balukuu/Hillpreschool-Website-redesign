@@ -111,7 +111,7 @@
     const box = document.createElement('dialog');
     box.className = 'lightbox';
     box.setAttribute('aria-label', 'Photo viewer');
-    box.innerHTML = '<div class="lb-top"><span class="lb-count" aria-live="polite"></span><button class="close" type="button">Close</button></div><figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><div class="turn"><button type="button" data-step="-1">← Previous</button><button type="button" data-step="1">Next →</button></div>';
+    box.innerHTML = '<div class="lb-top"><span class="lb-count" aria-live="polite"></span><button class="close" type="button">Close</button></div><figure><img alt=""><figcaption class="sr" aria-live="polite"></figcaption></figure><div class="turn"><button type="button" data-step="-1">← Previous</button><button type="button" data-step="1">Next →</button></div>';
     document.body.append(box);
     let list = [], at = 0;
     const show = i => {
