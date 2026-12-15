@@ -13,7 +13,11 @@
 <h2>Health and learning needs</h2>
 <p>This is sensitive information. Sharing it on the form is your choice. Only the people who handle admissions and support should read it. You can always tell us in person instead.</p>
 <h2>Where it goes</h2>
+<?php if (FORMS_ENDPOINT !== ''): ?>
+<p>Your message is sent by secure connection to the school's email, through a form service called FormSubmit (formsubmit.co). The service passes it on and keeps a copy for 30 days. The school keeps its own copy in its email inbox. Health or learning details travel the same way, so you can always tell us in person instead. Documents are not sent through the form: please email them to <a href="mailto:<?= e($site['email']) ?>"><?= e($site['email']) ?></a> or bring them to the school.</p>
+<?php else: ?>
 <p>Your message is sent by secure connection to the school's email. A copy, with any documents, is kept in a private folder on our web server that visitors cannot open.</p>
+<?php endif ?>
 <h2>How long we keep it</h2>
 <ul>
 <li>Applications: <?= tbc('for example 12 months if the child does not join') ?></li>
@@ -21,7 +25,7 @@
 <li>Parent updates: until you ask us to stop.</li>
 </ul>
 <h2>Cookies and tracking</h2>
-<p>This website has no advertising or tracking. Pages with a form use one small cookie to keep the form safe. It is deleted when you close your browser. If you turn on Easy read, your own device remembers that choice. Google may collect data if you choose to open the map.</p>
+<p>This website has no advertising or tracking. <?= FORMS_ENDPOINT !== '' ? '' : 'Pages with a form use one small cookie to keep the form safe. It is deleted when you close your browser. ' ?>If you turn on Easy read, your own device remembers that choice. Google may collect data if you choose to open the map.</p>
 <h2>Your rights</h2>
 <p>You can ask to see your information, correct it, or have it deleted. You can also withdraw your consent. Write to <a href="mailto:<?= e($site['email']) ?>"><?= e($site['email']) ?></a> or call <a href="<?= tel($site['phones'][0]) ?>"><?= e($site['phones'][0]) ?></a>. <?= tbc('name or role of the person responsible for data protection') ?></p>
 <p>If you are not happy with our answer, you can complain to the Personal Data Protection Office of Uganda.</p>

@@ -123,7 +123,7 @@ $termEvents = array_values(array_filter($events, fn($ev) => $ev['type'] === 'Ter
 <aside class="adm-side" aria-label="Application help">
 <h3>Good to know</h3>
 <ul class="adm-side-list">
-<li><?= icon('clipboard') ?><span><strong>Instant reference:</strong> write down your <code>HPS</code> reference number when you submit — we also email it if you include an email address.</span></li>
+<li><?= icon('clipboard') ?><span><strong>Instant reference:</strong> write down your <code>HPS</code> reference number when you submit<?= FORMS_ENDPOINT !== '' ? '.' : ' — we also email it if you include an email address.' ?></span></li>
 <li><?= icon('heart') ?><span><strong>Private &amp; respectful:</strong> learning or health details are optional and read only by our admissions team.</span></li>
 <li><?= icon('home') ?><span><strong>Apply in person too:</strong> you are always welcome to apply directly at our Naguru office (<?= e($site['hours']) ?>).</span></li>
 </ul>

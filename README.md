@@ -39,7 +39,19 @@ A mistake in a data file stops the build and leaves the live site as it was. The
 
 If you keep the project in one folder instead, point the domain at its `public_html`. Both layouts work.
 
+## Forms on GitHub Pages (no PHP)
+
+GitHub Pages cannot run `forms/submit.php`, so the workflow builds with `--forms=formsubmit`. Every form then sends its answers, from the visitor's browser, to the school email in `data/site.json` through [FormSubmit](https://formsubmit.co). `.env`, `MAIL_TO_*` and `storage/` are not used in this mode.
+
+- **One-time activation:** FormSubmit emails the school inbox a confirmation link the first time a form is sent. Send one test form from the live site and click the link, or no form will deliver.
+- **Differences from the PHP handler:** no confirmation email to the sender, no CSV log, no uploads (the forms ask people to email documents instead), and the reference number is made in the browser and shown in the email subject. All topics go to the same inbox.
+- **Privacy:** FormSubmit keeps a copy of each submission for 30 days. `src/pages/privacy.php` says so in this mode. Ask the school to review that wording.
+- **Back to PHP hosting:** build without `--forms`.
+
 ## Email settings and inboxes
+
+This section applies when the site runs on PHP hosting (the BlacTec steps above).
+
 
 Everything is in `.env`:
 

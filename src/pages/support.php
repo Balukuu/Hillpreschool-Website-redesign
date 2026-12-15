@@ -100,7 +100,7 @@
 <ul class="adm-side-list">
 <li><?= icon('heart') ?><span><strong>Safeguarding first:</strong> everyone who works with our pupils completes a safeguarding check before starting.</span></li>
 <li><?= icon('book') ?><span><strong>Where you can help:</strong> mainstream classrooms, the Special Needs Centre, therapy support, sports or music and drama.</span></li>
-<li><?= icon('clipboard') ?><span><strong>Documents:</strong> student teachers can attach a CV or college introduction letter right in the form.</span></li>
+<li><?= icon('clipboard') ?><span><strong>Documents:</strong> <?= FORMS_ENDPOINT !== '' ? 'student teachers can email a CV or college introduction letter to ' . e($site['email']) . '.' : 'student teachers can attach a CV or college introduction letter right in the form.' ?></span></li>
 </ul>
 <p class="buttons"><a class="btn btn-line" href="<?= u('/safeguarding/') ?>">Read safeguarding policy</a></p>
 </aside>

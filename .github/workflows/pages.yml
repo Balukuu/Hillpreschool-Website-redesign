@@ -36,7 +36,8 @@ jobs:
           # The site lives at the root of its own domain. Don't use the Pages base_path:
           # it is /Hillpreschool-Website-redesign until the custom domain is active,
           # and every image, font, script and link 404s on hillprepschool.ac.ug.
-          php build.php --out=_site --base="" --url="https://hillprepschool.ac.ug"
+          # GitHub Pages cannot run PHP, so the forms email the school (data/site.json) through formsubmit.co.
+          php build.php --out=_site --base="" --url="https://hillprepschool.ac.ug" --forms=formsubmit
           touch _site/.nojekyll
           rm -f _site/.htaccess
 
