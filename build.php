@@ -7,6 +7,8 @@
  *   php build.php --out=/path   write somewhere else than ./public_html
  *   php build.php --base=/sub   prefix all site-relative URLs (for GitHub Pages subpaths)
  *   php build.php --url=https://... override the canonical site URL from data/site.json
+ *   php build.php --forms=formsubmit  for hosting without PHP (GitHub Pages): forms go to the school's
+ *                                     email in data/site.json through formsubmit.co instead of forms/submit.php
  *
  * If a data file has a mistake, the build stops and the live site stays as it was.
  */
@@ -17,7 +19,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 set_exception_handler(function (Throwable $e) { stop($e->getMessage() . " ({$e->getFile()}:{$e->getLine()})"); });
 set_error_handler(function ($no, $msg, $file, $line) { if (error_reporting() & $no) throw new ErrorException($msg, 0, $no, $file, $line); return true; });
 
-$opt = getopt('', ['if-changed', 'out:', 'base:', 'url:']);
+$opt = getopt('', ['if-changed', 'out:', 'base:', 'url:', 'forms:']);
 define('OUT', rtrim($opt['out'] ?? (is_dir(ROOT . '/public_html') ? ROOT . '/public_html' : dirname(ROOT) . '/public_html'), '/\\'));
 $base = isset($opt['base']) ? trim($opt['base'], '/') : '';
 define('BASE', $base === '' ? '' : "/$base");
@@ -64,6 +66,8 @@ function tel(string $p): string { return 'tel:' . preg_replace('/[^+\d]/', '', $
 function wa(string $text = ''): string { return 'https://wa.me/' . preg_replace('/\D/', '', data('site')['whatsapp']) . ($text ? '?text=' . rawurlencode($text) : ''); }
 
 $site = data('site');
+if (($opt['forms'] ?? '') !== '' && $opt['forms'] !== 'formsubmit') stop('--forms only accepts "formsubmit".');
+define('FORMS_ENDPOINT', ($opt['forms'] ?? '') === 'formsubmit' ? 'https://formsubmit.co/ajax/' . $site['email'] : '');
 $CATEGORIES = ['School life', 'Sports', 'Inclusion', 'Events', 'Notices'];
 $news = data('news');
 $seen = [];
@@ -486,9 +490,13 @@ function form(string $id): string
     $all ??= require ROOT . '/forms/schema.php';
     $form = $all[$id];
     $s = data('site');
-    $files = (bool)array_filter($form['fields'], fn($f) => $f['type'] === 'file');
-    $h = "<form class=\"form\" id=\"form-$id\" data-form action=\"" . u('/forms/submit.php') . "\" method=\"post\"" . ($files ? ' enctype="multipart/form-data"' : '') . ' novalidate>'
-        . "<input type=\"hidden\" name=\"_form\" value=\"$id\"><input type=\"hidden\" name=\"_token\" value=\"\">"
+    $svc = FORMS_ENDPOINT !== ''; // no PHP on this host: the browser sends the answers to the form service
+    $files = !$svc && array_filter($form['fields'], fn($f) => $f['type'] === 'file');
+    $labels = [];
+    foreach ($form['fields'] as $k => $f) if ($f['type'] !== 'file') $labels[$k] = $f['plain'] ?? $f['label'];
+    $service = $svc ? ' data-service data-prefix="' . e($form['prefix']) . '" data-title="' . e($form['title']) . '" data-next="' . e(json_encode($form['next'], JSON_UNESCAPED_UNICODE)) . '" data-labels="' . e(json_encode($labels, JSON_UNESCAPED_UNICODE)) . '"' : '';
+    $h = "<form class=\"form\" id=\"form-$id\" data-form$service action=\"" . ($svc ? e(FORMS_ENDPOINT) : u('/forms/submit.php')) . "\" method=\"post\"" . ($files ? ' enctype="multipart/form-data"' : '') . ' novalidate>'
+        . "<input type=\"hidden\" name=\"_form\" value=\"$id\">" . ($svc ? '' : '<input type="hidden" name="_token" value="">')
         . "<div class=\"trap\" aria-hidden=\"true\"><label for=\"$id-website\">Leave this empty</label><input id=\"$id-website\" name=\"website\" tabindex=\"-1\" autocomplete=\"off\"></div>"
         . '<noscript><p class="notice">This form needs JavaScript. You can also call ' . e($s['phones'][0]) . ' or write to ' . e($s['email']) . '.</p></noscript>'
         . '<p class="form-note">Questions marked <span class="req">required</span> need an answer.</p>';
@@ -498,6 +506,10 @@ function form(string $id): string
             $h .= ($open ? '</fieldset>' : '') . '<fieldset class="group"><legend>' . e($f['group']) . '</legend>' . (isset($f['intro']) ? '<p class="full">' . e($f['intro']) . '</p>' : '');
             $open = true;
         } elseif (!$open) { $h .= '<div class="group">'; $open = 'div'; }
+        if ($svc && $f['type'] === 'file') { // the form service is not used for attachments (10 MB limit), so ask for an email instead
+            $h .= '<p class="full help"><strong>' . e($f['label']) . ':</strong> please email them to <a href="mailto:' . e($s['email']) . '">' . e($s['email']) . '</a>, or bring them to the school.</p>';
+            continue;
+        }
         $h .= field("$id-$k", $k, $f);
     }
     $h .= $open === 'div' ? '</div>' : '</fieldset>';
@@ -626,7 +638,7 @@ foreach ($news as $n) {
 put('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>' . "\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" . implode('', array_map(fn($u) => "<url><loc>{$site['url']}{$u[0]}</loc><lastmod>{$u[1]}</lastmod></url>\n", $sitemap)) . "</urlset>\n");
 put('robots.txt', "User-agent: *\nDisallow: " . u('/forms/') . "\n\nSitemap: {$site['url']}/sitemap.xml\n");
 $hash = fn($s) => "'sha256-" . base64_encode(hash('sha256', $s, true)) . "'";
-put('.htaccess', strtr(file_get_contents(ROOT . '/src/htaccess.txt'), ['{{SCRIPT_HASH}}' => $hash($HEADJS), '{{STYLE_HASH}}' => $hash($CORE), '{{HOST}}' => parse_url($site['url'], PHP_URL_HOST)]));
+put('.htaccess', strtr(file_get_contents(ROOT . '/src/htaccess.txt'), ['{{SCRIPT_HASH}}' => $hash($HEADJS), '{{STYLE_HASH}}' => $hash($CORE), '{{HOST}}' => parse_url($site['url'], PHP_URL_HOST), '{{FORMS_ORIGIN}}' => FORMS_ENDPOINT !== '' ? ' ' . origin(FORMS_ENDPOINT) : '']));
 
 /* ---------- Tidy up old files ---------- */
 $keep = array_flip(array_merge(array_map('basename', $written), $KEEP));

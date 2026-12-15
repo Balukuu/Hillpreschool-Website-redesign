@@ -210,7 +210,8 @@
     const d = status.dataset;
     let token = null, busy = false;
     const url = form.getAttribute('action');
-    const getToken = () => (token ??= fetch(url, { credentials: 'same-origin', cache: 'no-store' })
+    const service = form.hasAttribute('data-service'); // no PHP on this host: the form service emails the school
+    const getToken = service ? () => Promise.resolve() : () => (token ??= fetch(url, { credentials: 'same-origin', cache: 'no-store' })
       .then(r => r.json()).then(j => { if (!j.token) throw 0; form.elements._token.value = j.token; })
       .catch(e => { token = null; throw e; }));
     form.addEventListener('focusin', () => getToken().catch(() => {}), { once: true });
@@ -240,6 +241,28 @@
       if (first) control(first).focus();
     };
 
+    const sendToServer = async () => {
+      const r = await fetch(url, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
+      const j = await r.json();
+      return { ...j, ok: r.ok && j.ok === true };
+    };
+    // Same answers as the PHP handler would email, sent as JSON with readable labels and our own reference number.
+    const sendToService = async () => {
+      if (form.elements.website.value) return { ok: false, message: 'We could not send your message.' }; // robots fill the hidden box
+      const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const code = [...crypto.getRandomValues(new Uint8Array(6))].map(n => letters[n % letters.length]).join('');
+      const ref = `${form.dataset.prefix}-${now.getFullYear()}-${code}`;
+      const body = { _subject: `[${ref}] ${form.dataset.title}`, _template: 'table', _captcha: 'false', Reference: ref };
+      Object.entries(JSON.parse(form.dataset.labels)).forEach(([key, label]) => {
+        const field = form.elements[key];
+        const value = !field ? '' : field.type === 'checkbox' ? (field.checked ? 'Yes' : '') : field.value.trim();
+        if (value) body[key === 'email' ? 'email' : label] = value; // the service replies to the field named "email"
+      });
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      return { ok: r.ok && String(j.success) === 'true', ref, next: JSON.parse(form.dataset.next), confirmed: false };
+    };
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (busy) return;
@@ -257,9 +280,8 @@
       status.hidden = true;
       try {
         await getToken();
-        const r = await fetch(url, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
-        const j = await r.json();
-        if (r.ok && j.ok === true) {
+        const j = await (service ? sendToService() : sendToServer());
+        if (j.ok) {
           // Only here, after the server has confirmed it, do we say thank you.
           say(true, 'Thank you, we have received your message.', `<p>Your reference number is <strong>${safe(j.ref)}</strong>. ${j.confirmed ? 'We have also sent it to your email.' : 'Please write it down.'}</p><ul>${j.next.map(x => `<li>${safe(x)}</li>`).join('')}</ul>`);
           form.reset();

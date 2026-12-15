@@ -11,7 +11,7 @@ $serviceNames = array_column($services, 'name');
 
 $name  = fn(string $l = 'Your name') => ['type' => 'text', 'label' => $l, 'required' => true, 'max' => 100, 'autocomplete' => 'name', 'half' => true];
 $phone = ['type' => 'tel', 'label' => 'Phone number', 'required' => true, 'max' => 25, 'autocomplete' => 'tel', 'half' => true, 'help' => 'For example 0772 000000'];
-$email = ['type' => 'email', 'label' => 'Email address', 'max' => 150, 'autocomplete' => 'email', 'half' => true, 'help' => 'We will send you a confirmation here.'];
+$email = ['type' => 'email', 'label' => 'Email address', 'max' => 150, 'autocomplete' => 'email', 'half' => true, 'help' => defined('FORMS_ENDPOINT') && FORMS_ENDPOINT !== '' ? 'So that we can reply to you.' : 'We will send you a confirmation here.'];
 $privacy = ['type' => 'consent', 'label' => 'I agree that the school may use these details to deal with my request, as explained in the <a href="/privacy/">privacy notice</a>.', 'plain' => 'Agrees to privacy notice', 'required' => true];
 
 return [
