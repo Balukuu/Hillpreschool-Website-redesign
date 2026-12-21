@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Nakawa Private Education Schools">
+  <path d="M60 10l40 16v30c0 26-17 44-40 54-23-10-40-28-40-54V26l40-16z" fill="#14215c" stroke="#f2c230" stroke-width="4"/>
+  <path d="M36 46c8-4 17-4 24 2 7-6 16-6 24-2v30c-8-4-17-4-24 2-7-6-16-6-24-2V46z" fill="#fff"/>
+  <path d="M60 48v30" stroke="#17479d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="30" r="6" fill="#c21f2b" stroke="#f2c230" stroke-width="2"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Little Cranes Montessori Kindergarten">
+  <circle cx="60" cy="60" r="54" fill="#eef3ff" stroke="#17479d" stroke-width="4"/>
+  <path d="M36 78c10-16 19-25 31-28 4-9 8-16 14-20-3 7-3 13 0 18 7 2 12 7 14 14-9-2-17 0-23 5-5 4-11 11-18 11H36z" fill="#17479d"/>
+  <path d="M77 28l-3-8m6 8l1-9m3 10l4-7" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="84" cy="36" r="2.2" fill="#fff"/>
+  <path d="M30 88h60" stroke="#c21f2b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="42" cy="40" r="7" fill="#f2c230"/>
+</svg>

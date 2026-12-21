@@ -36,7 +36,7 @@
   "partners": [
     { "name": "Special Olympics Uganda & International", "logo": "special-olympics.svg" },
     { "name": "Ashoka (Changemaker School)", "logo": "ashoka.svg" },
-    { "name": "Little Cranes Montessori Kindergarten, Naguru", "logo": null },
+    { "name": "Little Cranes Montessori Kindergarten, Naguru", "logo": "little-cranes.svg" },
     { "name": "Kyambogo University & Secondary School", "logo": "kyambogo.png" },
     { "name": "NUDIPU (National Union of Disabled Persons of Uganda)", "logo": "nudipu.png" },
     { "name": "Fundi Bots", "logo": "fundi-bots.png" },
@@ -50,6 +50,6 @@
     { "name": "St Jude Parish", "logo": "st-jude-parish.png" },
     { "name": "Naguru Lions Club", "logo": "naguru-lions-club.png" },
     { "name": "Private Education Development Network (PEDN)", "logo": "pedn.png" },
-    { "name": "Nakawa Private Education Schools", "logo": null }
+    { "name": "Nakawa Private Education Schools", "logo": "nakawa-private-schools.svg" }
   ]
 }
